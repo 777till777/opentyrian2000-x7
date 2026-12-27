@@ -10,7 +10,7 @@ Play the DOS shoot-'em-up Tyrian 2000 through its open-source engine on X7 Game 
 
 1. Open [Releases](../../releases) and download the installable `OpenTyrian2000-X7-1.1-alpha.zip` asset (not GitHub's automatically generated source ZIP).
 2. Extract it, then merge its `roms` directory into the root of the **X7DATA** partition.
-3. Copy the original Tyrian **2000** game data from your own copy into `X7DATA/roms/ports/opentyrian2000/data/`. Use lowercase filenames. [Upstream information about required data](https://github.com/KScl/opentyrian2000). Tyrian 2.1 data is not compatible.
+3. Obtain the original Tyrian **2000** game data from [the freeware ZIP recommended by OpenTyrian2000](https://www.camanis.net/tyrian/tyrian2000.zip) or from a legally obtained copy (for example [GOG](https://www.gog.com/en/game/tyrian_2000)). Extract the data files into `X7DATA/roms/ports/opentyrian2000/data/`, using lowercase filenames. Tyrian 2.1 data is not compatible. The data is distributed separately from the GPL engine; see the [upstream README](https://github.com/KScl/opentyrian2000).
 4. Launch **Games → Ports → OpenTyrian2000 (X7 1.1 alpha)**. Rescan or restart if needed.
 
 The game data, including its soundtrack, is not included. The firmware and bootloader are not modified. Back up your saves and old binary before upgrading; keep your existing data and saves directories.
