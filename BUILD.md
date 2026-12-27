@@ -1,0 +1,58 @@
+# Building the X7 native port (Linux)
+
+The release was cross-compiled with Debian bookworm GCC 12 for MIPS little-endian, SDL2 2.32.10, glibc, o32 FPXX hard float, and 16 KiB ELF load alignment. The target firmware supplies SDL2 and the X7 driver at runtime. No original game files are needed to build or run synthetic tests.
+
+On a Debian 12 build machine or container (use the equivalent packages on other distributions):
+
+```sh
+sudo apt install build-essential gcc-mipsel-linux-gnu libc6-dev-mipsel-cross binutils-mipsel-linux-gnu qemu-user wget unzip zip
+```
+
+Get [SDL2 2.32.10](https://github.com/libsdl-org/SDL/releases/tag/release-2.32.10) from its official release, unpack it alongside this repository, then build its shared library for linking:
+
+```sh
+# From the repository root; SDL2-2.32.10 is next to the repository.
+ROOT="$PWD"
+SDL2_SOURCE="$(realpath ../SDL2-2.32.10)"
+SDL2_BUILD="$ROOT/../sdl-build-mips"
+mkdir -p "$SDL2_BUILD"
+cd "$SDL2_BUILD"
+"$SDL2_SOURCE/configure" --host=mipsel-linux-gnu \
+  CC=mipsel-linux-gnu-gcc \
+  CFLAGS='-O2 -march=mips32r2 -mhard-float -mfpxx' \
+  --disable-video-x11 --disable-video-wayland --disable-video-kmsdrm \
+  --disable-video-opengl --disable-video-opengles --disable-alsa \
+  --disable-pulseaudio --disable-oss --disable-dbus --disable-ibus \
+  --disable-hidapi --disable-static --disable-joystick --disable-haptic \
+  --disable-sensor --disable-power --disable-video-vulkan \
+  --disable-video-directfb --disable-libudev
+make -j4
+cd "$ROOT"
+MIPS_CC=mipsel-linux-gnu-gcc SDL2_SOURCE="$SDL2_SOURCE" \
+  SDL2_BUILD="$SDL2_BUILD" ./build-x7.sh
+mipsel-linux-gnu-strip opentyrian2000
+mipsel-linux-gnu-readelf -h -A -l opentyrian2000
+```
+
+Link against the SDL2 shared library, not the host's x86 SDL2. The build script disables networking. The exact original extracted-toolchain environment is not required; other compiler versions may produce different binary hashes.
+
+### Package
+Run `./package-x7.sh` from the repository root after building the binary. It produces an installable ZIP, corresponding source tarball inside it, and SHA256SUMS for the ZIP. No runtime game data is copied.
+
+### Synthetic testing
+The `tests/` directory contains stand-alone render, keyboard, RGB and silent audio test code. Test against the target SDL2 build under QEMU user mode. The mock drivers exercise the interface without a physical panel or audio output. See the technical notes for measured checks and limitations. Real device play-testing is still required.
+
+### Public package verification (2026-12-27)
+
+A clean rebuild using the original GCC 12 cross-toolchain and SDL2 2.32.10
+produced a byte-identical stripped executable to the previously delivered
+1.1 alpha build:
+
+```
+aae02b41751f56f72b2f80a3e3218b1158ec7f694f08ee722252f7725af842c4
+```
+
+The ELF header was verified as 32-bit little-endian MIPS32r2/o32, hard-float
+FPXX, with 0x4000 PT_LOAD alignment. A MIPS QEMU smoke test passed using a
+synthetic framebuffer and silent PCM, with no mock audio underruns. These
+checks do not measure full-game FPS on physical hardware.

@@ -1,0 +1,1 @@
+Copy your original Tyrian 2000 data here, with lowercase filenames. Copy all the game files, not just TYRIAN.EXE. No game data is included in this port.

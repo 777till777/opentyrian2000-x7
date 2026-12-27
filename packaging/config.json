@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "id": "opentyrian2000",
+  "name": "OpenTyrian2000 (X7 1.1 alpha)",
+  "launch": {
+    "type": "native",
+    "binary": "opentyrian2000",
+    "args": [
+      "--data=data",
+      "--no-joystick",
+      "--no-xmas"
+    ]
+  },
+  "required_file_sets": [
+    [
+      "data/tyrian1.lvl",
+      "data/tyrian.hdt",
+      "data/tyrian.shp",
+      "data/palette.dat",
+      "data/tyrian.pic",
+      "data/music.mus",
+      "data/tyrian.snd",
+      "data/voices.snd",
+      "data/tyrian.cdt"
+    ]
+  ],
+  "setup_guide": "Copy all original Tyrian 2000 data files (lowercase names) into this port's data folder. Ordinary Tyrian 2.1 data is not compatible. See README-EN.txt or README-UK.txt.",
+  "setup_guide_url": "https://github.com/KScl/opentyrian2000"
+}
