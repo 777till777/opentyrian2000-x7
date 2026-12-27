@@ -1,16 +1,18 @@
 OpenTyrian2000 for X7 Game OS — 1.1 alpha
 =========================================
 
-Native MIPS32r2 port for the R36SX / HiChip E3100, targeting X7 Game OS
-0.5.0-rc4. Not DOSBox, ArkOS, PortMaster or an x86 executable.
+Native MIPS32r2 port for R36SX; tested on the V2.6 revision running
+X7 Game OS 0.6.0-rc2. V2.7/V3.0 and other devices are not confirmed.
+Not DOSBox, ArkOS, PortMaster or an x86 executable.
 
 Versions 0.1–0.3 were play-tested by an R36SX user. Version 0.2 fixed
 periodic audio stutter, and 0.3 introduced an on-screen keyboard.
 Version 1.0 alpha changed virtual keyboard A/X bindings.
 Version 1.1 alpha optimizes background tile drawing and RGB565 conversion
 and provides live FPS/timing diagnostics. Full console FPS is unverified.
-The new bindings were tested with a simulated controller in MIPS QEMU;
-physical-console testing of the 1.1 update is still pending.
+The new bindings were tested with a simulated controller in MIPS QEMU.
+The tester reports testing the latest builds on R36SX V2.6 / X7 0.6.0-rc2;
+measured full-game FPS for 1.1 and broader compatibility are not established.
 
 Installation
 ------------

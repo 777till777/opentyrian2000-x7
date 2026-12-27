@@ -1,6 +1,8 @@
 # OpenTyrian2000 for X7 Game OS
 
-**1.1 alpha · unofficial native port for R36SX (HiChip E3100)**
+**1.1 alpha · unofficial native MIPS port for R36SX**
+
+**Hardware tested:** R36SX with stock firmware revision V2.6, running X7 Game OS [0.6.0-rc2](https://github.com/MarsInsanity/X7Game/releases/tag/v0.6.0-rc2).
 
 Play the DOS shoot-'em-up Tyrian 2000 through its open-source engine on X7 Game OS, without DOS emulation. This is a community downstream port of [OpenTyrian2000](https://github.com/KScl/opentyrian2000), not an official X7 or upstream release.
 
@@ -37,9 +39,9 @@ Between missions, select Options → Save Game, select a slot with X, use Y to e
 
 ## Status
 
-- The initial builds and audio stutter fix were play-tested by a R36SX user; the on-screen keyboard worked on hardware.
+- Alpha builds were play-tested on a physical R36SX V2.6. The tester confirmed the audio stutter fix and on-screen keyboard, and reported testing the latest builds on X7 Game OS 0.6.0-rc2.
 - Version 1.1 improves background rendering and RGB565 conversion. The rendering changes were checked using 5,400 randomized pixel comparisons and synthetic MIPS QEMU tests; full-game FPS on real hardware remains to be measured.
-- Targets the X7 Game OS 0.5.0-rc4 native port ABI. Other firmware versions and devices (including standard RK3326 R36S, stock firmware and TreeFrogUI) are not claimed compatible.
+- Uses the X7 native port ABI; originally developed against 0.5.0-rc4 and tested with 0.6.0-rc2. The V2.7/V3.0 variants, other firmware versions, standard RK3326 R36S, stock firmware and TreeFrogUI are not confirmed compatible.
 - Multiplayer networking is disabled. This is an alpha, not a complete compatibility guarantee.
 
 ## Performance and reporting issues

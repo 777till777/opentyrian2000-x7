@@ -4,11 +4,12 @@ Source: https://github.com/KScl/opentyrian2000 (master source archive fetched 20
 
 Changes: src/x7_backend.[ch], src/video.c, src/keyboard.c, src/loudness.c, src/config.c, src/opentyr.c. The backend selects X7's installed TF_DRIVER shared library, converts VGA's indexed pixels to RGB565 for the device driver, uses the documented joy_key interface, and sends 48 kHz S16 stereo to the device driver via an audio thread. Saves use X7_SAVE_DIR. The port uses the system SDL2 for timers, events, surfaces and threads, not graphics or audio output. Network mode disabled. Build used Bootlin mips32el glibc stable 2024.05-1 (GCC 13.3) and SDL2 2.32.10 headers/shared library for linking; the X7 firmware supplies the runtime SDL2.
 
-Target: X7 Game 0.5.0-rc4's native port sandbox. Build is o32 MIPS32r2 little-endian hard float FPXX with 16 KiB PT_LOAD alignment. Requires the system's MIPS glibc and SDL2. This is not a general desktop executable or an ArkOS/PortMaster package.
+Target: R36SX V2.6 running X7 Game 0.6.0-rc2 (latest hardware testing reported by the tester). The port was initially developed against the 0.5.0-rc4 native port sandbox. V2.7/V3.0 hardware is not confirmed. Build is o32 MIPS32r2 little-endian hard float FPXX with 16 KiB PT_LOAD alignment. Requires the system's MIPS glibc and SDL2. This is not a general desktop executable or an ArkOS/PortMaster package.
 
-ABI specification: https://github.com/MarsInsanity/X7Game/blob/v0.5.0-rc4/docs/PORTS-PLAN.md
+ABI specification (tested firmware): https://github.com/MarsInsanity/X7Game/blob/v0.6.0-rc2/docs/PORTS-PLAN.md
+Original development ABI: https://github.com/MarsInsanity/X7Game/blob/v0.5.0-rc4/docs/PORTS-PLAN.md
 
-Verification: QEMU user-mode 74Kf: --help exits successfully; --x7-selftest uses X7's actual x7-tfdriver source compiled in synthetic device test mode, displays RGB565 color bars through the framebuffer driver, writes zero-only PCM silence, and exits cleanly. Separate SYSV shared memory input test confirmed Space press/release and overlapping shoulder-button aliases. X7's original portcfg validator accepts the ELF and config; the missing-data gate reports missing files. No actual game assets or protected soundtrack were downloaded, embedded, or played. Game-level play, real panel refresh/tearing, audio timing, and hardware controls are unverified until physical console testing. Ports are saved by the original game, not RetroArch save states.
+Verification: QEMU user-mode 74Kf: --help exits successfully; --x7-selftest uses X7's actual x7-tfdriver source compiled in synthetic device test mode, displays RGB565 color bars through the framebuffer driver, writes zero-only PCM silence, and exits cleanly. Separate SYSV shared memory input test confirmed Space press/release and overlapping shoulder-button aliases. X7's original portcfg validator accepts the ELF and config; the missing-data gate reports missing files. No actual game assets or protected soundtrack were downloaded, embedded, or played. These were the initial synthetic tests; subsequent physical testing on R36SX confirmed actual gameplay, the audio fix and on-screen keyboard. Panel refresh/tearing and quantitative performance were not independently measured. Ports are saved by the original game, not RetroArch save states.
 
 
 ## Alpha 0.2 / 0.3
@@ -28,8 +29,8 @@ The build uses the extracted Debian bookworm GCC 12 MIPS cross-toolchain,
 SDL2 2.32.10, o32 little-endian MIPS32r2 hard-float FPXX and 16 KiB alignment.
 The X7 runtime supplies SDL2 and glibc. Test sources in tests/ exercise
 mock ALSA and real SysV shared-memory controller input in MIPS QEMU. The
-keyboard integration at the game screens is compiled, but full gameplay
-and the 0.3 keyboard on physical hardware require user testing.
+keyboard integration at the game screens is compiled and later tested
+on physical R36SX hardware, as reported by the tester.
 
 ## 1.0 alpha
 
@@ -57,7 +58,9 @@ old transparent 1.105 ms, new opaque 0.198 ms, new transparent 0.177 ms;
 old blend 1.370 ms, new blend 0.261 ms. These are emulator-only relative
 measurements, NOT performance on real R36SX or a full-game benchmark.
 Actual FPS depends on the game, audio, display driver, screen refresh and
-X7 firmware. Use the diagnostic overlay for on-device comparison.
+X7 firmware. The tester reports testing the latest builds on R36SX V2.6
+with X7 0.6.0-rc2; specific FPS figures for 1.1 remain to be measured.
+Use the diagnostic overlay for on-device comparison.
 
 ## Public distribution
 
