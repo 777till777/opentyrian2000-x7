@@ -19,8 +19,11 @@ Installation
 1. Merge the archive's roms directory into the root of X7DATA.
 2. Copy your own original Tyrian 2000 game data into
    X7DATA/roms/ports/opentyrian2000/data/. Use lowercase filenames.
-   The upstream project https://github.com/KScl/opentyrian2000 provides
-   information about game data. Tyrian 2.1 data is incompatible.
+   The upstream project https://github.com/KScl/opentyrian2000 links to
+   the separate freeware archive: https://www.camanis.net/tyrian/tyrian2000.zip
+   Alternatively use your own legally obtained copy, e.g. GOG:
+   https://www.gog.com/en/game/tyrian_2000
+   Tyrian 2.1 data is incompatible. Game data is not GPL-licensed engine code.
 3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.1 alpha).
    Rescan or restart if it does not appear.
 
