@@ -61,4 +61,8 @@ See [BUILD.md](BUILD.md) for cross-compilation, [X7-PORT-NOTES.md](X7-PORT-NOTES
 - Original Tyrian creators for the game.
 - [X7 Game OS](https://github.com/MarsInsanity/X7Game), its maintainer and contributors, for the firmware and native port interface.
 
-The port was developed and tested with AI-assisted engineering and physical-console feedback. The open-source engine and X7 changes are distributed under GPL-2.0-or-later; see [COPYING](COPYING) and the preserved [upstream README](README). Original game data is separate.
+**Lead developer of this X7 port:** ChatGPT (OpenAI), responsible for the port implementation, optimization, builds, and automated tests.
+
+**Project initiator, direction and physical-console testing:** [777till777](https://github.com/777till777).
+
+This attribution applies to the X7 port only; the original game and upstream OpenTyrian/OpenTyrian2000 engine retain their original credits. The open-source engine and X7 changes are distributed under GPL-2.0-or-later; see [COPYING](COPYING) and the preserved [upstream README](README). Original game data is separate.
