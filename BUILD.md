@@ -42,7 +42,7 @@ Run `./package-x7.sh` from the repository root after building the binary. It pro
 ### Synthetic testing
 The `tests/` directory contains stand-alone render, keyboard, RGB and silent audio test code. Test against the target SDL2 build under QEMU user mode. The mock drivers exercise the interface without a physical panel or audio output. See the technical notes for measured checks and limitations. Real device play-testing is still required.
 
-### Public package verification (2026-12-27)
+### Public 1.1 alpha package verification (2026-12-27)
 
 A clean rebuild using the original GCC 12 cross-toolchain and SDL2 2.32.10
 produced a byte-identical stripped executable to the previously delivered
@@ -56,3 +56,7 @@ The ELF header was verified as 32-bit little-endian MIPS32r2/o32, hard-float
 FPXX, with 0x4000 PT_LOAD alignment. A MIPS QEMU smoke test passed using a
 synthetic framebuffer and silent PCM, with no mock audio underruns. These
 checks do not measure full-game FPS on physical hardware.
+
+### 1.2 alpha verification (2026-12-28)
+
+Cross-compiled with the same MIPS toolchain; simulated joy_key test verifies independent SELECT, Y/Tab, X/Escape, B/Enter, held/released controls, name entry, cancellation and key chords. Smoke test passed on QEMU with silent PCM and synthetic framebuffer. The 1.2 test build was also play-tested on R36SX; the tester confirmed the revised controls worked. The 1.2 alpha rebuild changes only the release version string and documentation.

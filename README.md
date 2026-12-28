@@ -1,6 +1,6 @@
 # OpenTyrian2000 for X7 Game OS
 
-**1.1 alpha · unofficial native MIPS port for R36SX**
+**1.2 alpha · unofficial native MIPS port for R36SX**
 
 **Hardware tested:** R36SX with stock firmware revision V2.6, running X7 Game OS [0.6.0-rc2](https://github.com/MarsInsanity/X7Game/releases/tag/v0.6.0-rc2).
 
@@ -8,36 +8,41 @@ Play the DOS shoot-'em-up Tyrian 2000 through its open-source engine on X7 Game 
 
 ## Download and install
 
-1. Open [Releases](../../releases) and download the installable `OpenTyrian2000-X7-1.1-alpha.zip` asset (not GitHub's automatically generated source ZIP).
+1. Open [Releases](../../releases) and download the installable `OpenTyrian2000-X7-1.2-alpha.zip` asset (not GitHub's automatically generated source ZIP).
 2. Extract it, then merge its `roms` directory into the root of the **X7DATA** partition.
 3. Obtain the original Tyrian **2000** game data from [the freeware ZIP recommended by OpenTyrian2000](https://www.camanis.net/tyrian/tyrian2000.zip) or from a legally obtained copy (for example [GOG](https://www.gog.com/en/game/tyrian_2000)). Extract the data files into `X7DATA/roms/ports/opentyrian2000/data/`, using lowercase filenames. Tyrian 2.1 data is not compatible. The data is distributed separately from the GPL engine; see the [upstream README](https://github.com/KScl/opentyrian2000).
-4. Launch **Games → Ports → OpenTyrian2000 (X7 1.1 alpha)**. Rescan or restart if needed.
+4. Launch **Games → Ports → OpenTyrian2000 (X7 1.2 alpha)**. Rescan or restart if needed.
 
 The game data, including its soundtrack, is not included. The firmware and bootloader are not modified. Back up your saves and old binary before upgrading; keep your existing data and saves directories.
 
 ## Controls
 
+**Changed in 1.2:** B and X have exchanged roles; SELECT is the dedicated keyboard button. Y is Tab only.
+
 | Button | Action |
 | --- | --- |
 | D-pad | Move / navigate |
 | A | Fire |
-| X | Enter / toggle rear weapon mode |
-| B / SELECT | Escape / options |
+| B | Enter / toggle rear weapon mode |
+| X | Escape / options |
+| SELECT | Open keyboard / key chords |
 | START | Pause |
 | Y | Tab |
 | L1 / L2 | Left sidekick |
 | R1 / R2 | Right sidekick |
 | FN | X7 system menu |
 
-Press **Y** in a name-entry field or on the title screen to open the virtual keyboard. D-pad moves, **A** selects, **X** inserts a space, **L1** deletes, **R1** clears, **START** accepts, **B/SELECT/Y** cancels.
+Press **SELECT** in a name-entry field or on the title screen to open the virtual keyboard. D-pad moves, **A** selects, **B** inserts a space, **L1** deletes, **R1** clears, **START** accepts, **X/SELECT** cancels.
 
 ![Synthetic preview of the virtual keyboard](docs/keyboard-preview.png)
 
-In a level, hold **Y** for about 0.8 seconds to open the virtual key-chord selector. Choose keys with A and send them once with START.
+In a level, press **SELECT** to open the virtual key-chord selector. Choose keys with A, use Y to toggle Tab, and send them once with START.
 
-Between missions, select Options → Save Game, select a slot with X, use Y to enter a name and START to accept, then confirm the original dialogs with X. The LAST LEVEL slot is the game's checkpoint, not a savestate.
+Between missions, select Options → Save Game, select a slot with B, use SELECT to enter a name and START to accept, then confirm the original dialogs with A or B. The LAST LEVEL slot is the game's checkpoint, not a savestate.
 
 ## Status
+
+- The 1.2 test build was play-tested on the physical R36SX, and the tester confirmed the revised controls worked and felt more intuitive. The 1.2 alpha package changes only the release label and documentation from that tested build.
 
 - Alpha builds were play-tested on a physical R36SX V2.6. The tester confirmed the audio stutter fix and on-screen keyboard, and reported testing the latest builds on X7 Game OS 0.6.0-rc2.
 - Version 1.1 improves background rendering and RGB565 conversion. The rendering changes were checked using 5,400 randomized pixel comparisons and synthetic MIPS QEMU tests; full-game FPS on real hardware remains to be measured.
@@ -46,7 +51,7 @@ Between missions, select Options → Save Game, select a slot with X, use Y to e
 
 ## Performance and reporting issues
 
-Hold Y in a mission, select **F10** and **BKSP** with A, then press START. The same chord disables the display. Its rolling FPS and GAME/WAIT/RGB/LCD timings are also available in `X7DATA/system/logs/last-game.log` (lines beginning `x7-perf:`). Game speeds are unchanged from upstream. See [documentation](packaging/README-EN.txt).
+Press SELECT in a mission, select **F10** and **BKSP** with A, then press START. The same chord disables the display. Its rolling FPS and GAME/WAIT/RGB/LCD timings are also available in `X7DATA/system/logs/last-game.log` (lines beginning `x7-perf:`). Game speeds are unchanged from upstream. See [documentation](packaging/README-EN.txt).
 
 If something fails, open an issue with your device model, hardware revision if known, exact X7 version, game speed, detail settings, steps, and relevant log lines. Do not attach game data, save files, or private information.
 

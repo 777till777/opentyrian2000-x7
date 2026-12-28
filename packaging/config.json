@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "opentyrian2000",
-  "name": "OpenTyrian2000 (X7 1.1 alpha)",
+  "name": "OpenTyrian2000 (X7 1.2 alpha)",
   "launch": {
     "type": "native",
     "binary": "opentyrian2000",

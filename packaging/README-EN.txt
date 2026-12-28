@@ -1,4 +1,4 @@
-OpenTyrian2000 for X7 Game OS — 1.1 alpha
+OpenTyrian2000 for X7 Game OS — 1.2 alpha
 =========================================
 
 Native MIPS32r2 port for R36SX; tested on the V2.6 revision running
@@ -10,6 +10,7 @@ periodic audio stutter, and 0.3 introduced an on-screen keyboard.
 Version 1.0 alpha changed virtual keyboard A/X bindings.
 Version 1.1 alpha optimizes background tile drawing and RGB565 conversion
 and provides live FPS/timing diagnostics. Full console FPS is unverified.
+Version 1.2 alpha separates SELECT (keyboard) from Y (Tab); B/X are swapped. The tester confirmed the revised controls on physical R36SX.
 The new bindings were tested with a simulated controller in MIPS QEMU.
 The tester reports testing the latest builds on R36SX V2.6 / X7 0.6.0-rc2;
 measured full-game FPS for 1.1 and broader compatibility are not established.
@@ -24,7 +25,7 @@ Installation
    Alternatively use your own legally obtained copy, e.g. GOG:
    https://www.gog.com/en/game/tyrian_2000
    Tyrian 2.1 data is incompatible. Game data is not GPL-licensed engine code.
-3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.1 alpha).
+3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.2 alpha).
    Rescan or restart if it does not appear.
 
 Updates: back up your saved games and old executable, then merge roms
@@ -33,29 +34,29 @@ No changes to firmware or bootloader are needed.
 
 Controls
 --------
-D-pad: movement / navigation. A: fire. X: enter / rear weapon mode.
-B/SELECT: escape / in-game options. START: pause. Y: Tab.
+D-pad: movement / navigation. A: fire. B: enter / rear weapon mode.
+X: escape / in-game options. START: pause. Y: Tab. SELECT: keyboard.
 L1/L2: left sidekick; R1/R2: right sidekick. FN: X7 system menu.
 
-On-screen keyboard: press Y at the title screen, in the save-name field,
+On-screen keyboard: press SELECT at the title screen, in the save-name field,
 or when entering a high-score name.
-D-pad: move; A: choose character; X: space; L1: backspace; R1: clear.
-START: accept; B/SELECT/Y: cancel. Maximum save name length is 14
+D-pad: move; A: choose character; B: space; L1: backspace; R1: clear.
+START: accept; X/SELECT: cancel. Maximum save name length is 14
 characters; high-score name 28. The original font limits characters.
 
-In a level, hold Y for about 0.8 seconds to open the key-chord selector.
+In a level, press SELECT to open the key-chord selector.
 D-pad: move; A: toggle a key; L1: clear; START: send selected keys once;
-B/SELECT/Y: cancel. Short Y retains its original Tab mapping.
+X/SELECT: cancel. Y toggles Tab in the selector; otherwise Y is Tab.
 
-Save between levels: Options -> Save Game -> select a slot (X).
-Press Y to type a name, START to accept, and X twice to confirm the
+Save between levels: Options -> Save Game -> select a slot (B).
+Press SELECT to type a name, START to accept, and A or B twice to confirm the
 original save dialogs. LAST LEVEL is the game's checkpoint, not a save
 state. Saves live in X7DATA/saves/ports/opentyrian2000/. Quit through
 the game menu rather than the firmware menu to preserve settings.
 
 Performance diagnostics (1.1 alpha)
 -----------------------------------
-In a level, hold Y, choose F10 and BKSP with A, then press START.
+In a level, press SELECT, choose F10 and BKSP with A, then press START.
 Toggle off with the same chord. The display updates once a second:
 FPS is completed gameplay frames per second; GAME is other game work
 and scheduling; WAIT is the original game timer wait; RGB is VGA-to-

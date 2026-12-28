@@ -2209,7 +2209,8 @@ draw_player_shot_loop_end:
 	{
 		service_SDL_events(false);
 
-		bool virtual_combo = !isNetworkGame && x7_pad_long_y();
+		bool virtual_combo = !isNetworkGame &&
+		    ((newkey && lastkey_scan == X7_OSK_SCANCODE) || keysactive[X7_OSK_SCANCODE]);
 		bool combo_accepted = virtual_combo && x7_keyboard_game_combo();
 		if (newkey || combo_accepted)
 		{
@@ -3314,7 +3315,7 @@ bool titleScreen(void)
 			JE_loadPic(VGAScreen, 4, false);
 
 			draw_font_hv_shadow(VGAScreen, 2, 192, opentyrian_version, small_font, left_aligned, 15, 0, false, 1);
-			draw_font_hv_shadow(VGAScreen, 318, 192, "Y: KEYBOARD", small_font, right_aligned, 15, 0, false, 1);
+			draw_font_hv_shadow(VGAScreen, 318, 192, "SELECT: KEYBOARD", small_font, right_aligned, 15, 0, false, 1);
 
 			if (moveTyrianLogoUp)
 			{
@@ -3473,7 +3474,7 @@ bool titleScreen(void)
 					: selectedIndex + 1;
 				break;
 			}
-			case SDL_SCANCODE_TAB:
+			case X7_OSK_SCANCODE:
 			{
 				char code[SDL_TEXTINPUTEVENT_TEXT_SIZE] = {0};
 				if (x7_keyboard_text(code, sizeof code - 1) && code[0])

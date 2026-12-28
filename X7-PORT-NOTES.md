@@ -74,3 +74,11 @@ library; neither is bundled. The desktop upstream files remain for reference.
 The published binary corresponds to the 1.1 alpha source; changes made while
 preparing the publication kit are documentation, license notices, metadata,
 and a synthetic test name, not gameplay or executable changes.
+
+## 1.2 alpha
+
+SELECT emits a dedicated F13 marker, separate from the original Tab/Escape.
+Only supported game screens open the on-screen keyboard. In flight SELECT
+opens the chord selector immediately; Y toggles Tab within it. All modal
+inputs are suppressed until released. B and X swap roles, including space and cancel in the keyboard. A (Space) also confirms the save-name
+and high-score-name dialogs. No changes to binary save formats or gameplay physics.

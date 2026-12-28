@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 ROOT="$PWD"
-VERSION=1.1-alpha
+VERSION=1.2-alpha
 [ -f opentyrian2000 ] || { echo 'Build opentyrian2000 first.' >&2; exit 1; }
 mkdir -p dist
 OUT="$ROOT/dist"

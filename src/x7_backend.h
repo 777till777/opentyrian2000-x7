@@ -17,7 +17,8 @@ void x7_pad_close(void);
  * max_chars + 1 bytes. Cancel leaves it unchanged. */
 bool x7_osk_edit(char *text, size_t max_chars);
 bool x7_osk_keys(Uint8 selected[SDL_NUM_SCANCODES]);
-bool x7_pad_long_y(void);
+/* Dedicated virtual-keyboard controller event, not the game's Tab. */
+#define X7_OSK_SCANCODE SDL_SCANCODE_F13
 int x7_audio_open(SDL_AudioCallback callback, void *userdata);
 int x7_audio_start(void);
 void x7_audio_close(void);

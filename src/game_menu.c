@@ -24,6 +24,7 @@
 #include "fonthand.h"
 #include "joystick.h"
 #include "keyboard.h"
+#include "x7_backend.h"
 #include "loudness.h"
 #include "mainint.h"
 #include "mouse.h"
@@ -2840,7 +2841,7 @@ void JE_menuFunction(JE_byte select)
 				wait_delay();
 			} while (!newkey && !mousedown && !joydown);
 			
-			if (newkey)
+			if (newkey && lastkey_scan != X7_OSK_SCANCODE)
 			{
 				// already used? then swap
 				for (uint i = 0; i < COUNTOF(keySettings); ++i)

@@ -1,10 +1,16 @@
 # X7 port changelog
 
+## 1.2 alpha — 2026-12-28
+- SELECT opens text entry or the in-game key chord selector; Y is a separate Tab.
+- B maps to Enter, X maps to Escape; SELECT or X cancels the on-screen keyboard.
+- Y toggles Tab in the chord selector; A and B confirm name dialogs.
+- The tester confirmed the revised controls on a physical R36SX; release label and documentation finalized.
+
 ## 1.1 alpha — 2026-12-27
 - Optimized background tiles and palette-to-RGB565 conversion.
 - Added live one-second FPS and timing diagnostics via the F10 + Backspace chord.
 - No changes to game pacing, audio, or save format.
-- First planned public prerelease.
+- First public prerelease.
 
 ## 1.0 alpha
 - A selects symbols and keys on the virtual keyboard; X inserts a space.

@@ -31,6 +31,7 @@
 #include "helptext.h"
 #include "joystick.h"
 #include "keyboard.h"
+#include "x7_backend.h"
 #include "lds_play.h"
 #include "loudness.h"
 #include "menus.h"
@@ -2143,7 +2144,7 @@ void JE_highScoreCheck(void)
 
 					sprintf(buffer, "%s %d", miscText[37], temp_score);
 					JE_textShade(VGAScreen, 70, 70, buffer, 11, 4, FULL_SHADE);
-					JE_textShade(VGAScreen, 65, 108, "Y: KEYBOARD", 15, 2, DARKEN);
+					JE_textShade(VGAScreen, 65, 108, "SELECT: KEYBOARD", 15, 2, DARKEN);
 
 					do
 					{
@@ -2211,7 +2212,7 @@ void JE_highScoreCheck(void)
 					{
 						switch (lastkey_scan)
 						{
-							case SDL_SCANCODE_TAB:
+							case X7_OSK_SCANCODE:
 								x7_edit_name(stemp, 28);
 								break;
 							case SDL_SCANCODE_BACKSPACE:
@@ -2226,6 +2227,7 @@ void JE_highScoreCheck(void)
 								quit = true;
 								cancel = true;
 								break;
+							case SDL_SCANCODE_SPACE:
 							case SDL_SCANCODE_RETURN:
 								quit = true;
 								break;
@@ -3013,7 +3015,7 @@ void JE_operation(JE_byte slot)
 				tempW = 65 + JE_textWidth(tempStr, TINY_FONT);
 				JE_barShade(VGAScreen, tempW + 2, 90, tempW + 6, 95);
 				fill_rectangle_xy(VGAScreen, tempW + 1, 89, tempW + 5, 94, flash);
-				JE_textShade(VGAScreen, 65, 108, "Y: KEYBOARD", 15, 2, DARKEN);
+				JE_textShade(VGAScreen, 65, 108, "SELECT: KEYBOARD", 15, 2, DARKEN);
 
 				int text_x = 54 + 45 - (JE_textWidth(miscText[9], FONT_SHAPES) / 2);
 				JE_outTextAdjust(VGAScreen, text_x, 128, miscText[9], 15, -5, FONT_SHAPES, true);
@@ -3069,7 +3071,7 @@ void JE_operation(JE_byte slot)
 			{
 				switch (lastkey_scan)
 				{
-					case SDL_SCANCODE_TAB:
+					case X7_OSK_SCANCODE:
 						x7_edit_name(stemp, 14);
 						break;
 					case SDL_SCANCODE_BACKSPACE:
@@ -3085,6 +3087,7 @@ void JE_operation(JE_byte slot)
 						quit = true;
 						JE_playSampleNum(S_SPRING);
 						break;
+					case SDL_SCANCODE_SPACE:
 					case SDL_SCANCODE_RETURN:
 						quit = true;
 						if (JE_saveRequest(slot, stemp))
