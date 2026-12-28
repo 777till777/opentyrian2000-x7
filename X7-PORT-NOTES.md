@@ -102,3 +102,13 @@ showed 1.20–1.25× for opaque gameplay sprites, 1.24–1.31× for opaque clipp
 sprites. They do not establish real device FPS improvement.
 The `--x7-no-fast-sprites` startup argument disables prevalidation for A/B
 tests; clipped run optimization remains enabled. No OS modifications.
+
+## 2.0 RC
+
+The X7 native backend has never switched display windows or used the desktop
+scaling algorithms. The graphics setup now exposes only its two real output
+modes: 8:5 raw (320x200) and 4:3 CRT (320x240). Older Center/Integer config
+values normalize to 4:3 with identical output; existing Fit 8:5/Fit 4:3 config
+names remain supported. No changes to the game data, save format, controls,
+audio or renderer optimizations. This public build has no language catalogs
+or translated game content. Physical RC testing remains pending.

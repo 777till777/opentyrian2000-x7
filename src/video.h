@@ -54,6 +54,11 @@ void toggle_fullscreen(void);
 bool init_scaler(unsigned int new_scaler);
 bool set_scaling_mode_by_name(const char *name);
 
+/* The only presentation modes supported by X7. */
+unsigned x7_aspect_index(ScalingMode mode);
+ScalingMode x7_aspect_mode(size_t index);
+const char *x7_aspect_label(ScalingMode mode);
+
 void deinit_video(void);
 
 void JE_clr256(SDL_Surface *);

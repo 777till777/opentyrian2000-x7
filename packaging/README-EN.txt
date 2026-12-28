@@ -1,10 +1,17 @@
-OpenTyrian2000 for X7 Game OS — 1.3 beta
+OpenTyrian2000 for X7 Game OS — 2.0 RC
 =========================================
 
-Native MIPS32r2 port for R36SX; tested on the V2.6 revision running
+Native MIPS32r2 port for R36SX; earlier builds tested on the V2.6 revision running
 X7 Game OS 0.6.0-rc3. Prior alpha builds were tested on rc2.
 V2.7/V3.0 and other devices are not confirmed.
 Not DOSBox, ArkOS, PortMaster or an x86 executable.
+
+2.0 RC simplifies Graphics to Aspect Ratio: 8:5 raw (320x200) or
+4:3 CRT (320x240). Nonfunctional desktop Display and Scaler controls
+are removed. Legacy Center and Integer settings load as 4:3.
+Controls, audio, save format and renderer optimizations are unchanged.
+This public build uses the English game interface and has no language
+catalogs or translated game content. Physical RC testing is pending.
 
 Versions 0.1–0.3 were play-tested by an R36SX user. Version 0.2 fixed
 periodic audio stutter, and 0.3 introduced an on-screen keyboard.
@@ -37,7 +44,7 @@ Installation
    Alternatively use your own legally obtained copy, e.g. GOG:
    https://www.gog.com/en/game/tyrian_2000
    Tyrian 2.1 data is incompatible. Game data is not GPL-licensed engine code.
-3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.3 beta).
+3. Launch Games -> Ports -> OpenTyrian2000 (X7 2.0 RC).
    Rescan or restart if it does not appear.
 
 Updates: back up your saved games and old executable, then merge roms

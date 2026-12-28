@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 : "${SDL2_SOURCE:?Set SDL2_SOURCE to the unpacked SDL2 source directory}"
 : "${SDL2_BUILD:?Set SDL2_BUILD to a configured/built MIPS SDL2 directory}"
 make -j "${JOBS:-4}" WITH_NETWORK=false CC="$MIPS_CC" \
-  VCS_IDREV='printf x7-port-1.3-beta' \
+  VCS_IDREV='printf x7-port-2.0-rc' \
   SDL_CPPFLAGS="-I$SDL2_BUILD/include -I$SDL2_SOURCE/include" \
   SDL_LDFLAGS="-L$SDL2_BUILD/build/.libs" SDL_LDLIBS='-lSDL2' \
   CFLAGS='-O2 -march=mips32r2 -mtune=74kf2_1 -mhard-float -mfpxx -Wall -Wextra -Wno-format-truncation -Wno-missing-field-initializers' \

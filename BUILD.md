@@ -66,3 +66,27 @@ Cross-compiled with the same MIPS toolchain; simulated joy_key test verifies ind
 The MIPS QEMU SysV controller test exercises caret movement, insertion, deletion, length limits, accidental-clear protection and Help/FPS presets. The multikey test verifies partial release, duplicates, modal suppression and independent held-key state. Sprite2 tests compare 14,400 randomized full frames across all twelve draw entry points, including nonstandard geometry, padded pitch, edge bounds and metadata ownership/free/reuse. CPU-time MIPS QEMU benchmark final runs measured about 1.20–1.25× for opaque gameplay sprites and 1.24–1.31× for opaque clipped sprites; timings varied and are not measured hardware FPS. The tester reported that the private 1.3 candidate worked on R36SX V2.6 running X7 0.6.0-rc3; this public rebuild changes only the release label and documentation. Real hardware FPS is not measured.
 
 Audio regression: synthetic 96,000 nonzero samples through the actual audio mixer and stereo PCM backend, with mock driver partial writes, passed in 1.2 and 1.3 (no incorrect samples, no simulated buffer underruns). No original game audio is needed. See tests/audio_regression_test.c and tests/audio_regression_driver.c. These tests do not measure analog output noise.
+
+### 2.0 RC verification (2026-12-28)
+
+Built from public 1.3 beta source with the same MIPS toolchain. The
+new `tests/aspect_config_test.c` exercises the actual config loader,
+canonical save/reload, picker index/label mappings and JE_showVGA with
+`tests/aspect_config_driver.c`. Center/Integer and Fit 4:3 all load as
+4:3; Fit 8:5 loads as 8:5. Exact RGB565 pixels and frame dimensions
+matched in both modes. The original RGB backend, controls, audio and
+save format are unchanged. The 14,400 sprite pixel comparisons passed
+again; CPU-time MIPS QEMU performance measurements remain synthetic and
+vary by host load. The stripped ELF was checked for MIPS32r2/o32 FPXX
+and 0x4000 segment alignment, and the silent-audio self-test passed.
+This specific RC has not yet been tested on a physical console.
+
+To run the aspect test after a clean MIPS build, use the same CC,
+SDL2 include/library paths and QEMU guest sysroot as the port. Rename
+the main symbol in obj/opentyr.o with objcopy --redefine-sym
+main=opentyrian_main, link the renamed object and all other obj/*.o
+with the test's own main, then compile the test driver as a target
+shared library. Launch with TF_DRIVER pointing to that library and
+X7_SAVE_DIR pointing to a new empty temporary directory. Never point
+this test at real game saves, because it creates and overwrites
+opentyrian.cfg.

@@ -71,10 +71,14 @@ bool init_scaler(unsigned int value) { (void)value; scaler=0; return true; }
 bool set_scaling_mode_by_name(const char *name)
 {
     for (int i=0;i<ScalingMode_MAX;++i) if (!strcmp(name,scaling_mode_names[i])) {
-        scaling_mode=i; return true;
+        /* Legacy Center/Integer had the same output as 4:3. */
+        scaling_mode=(i==SCALE_ASPECT_8_5)?SCALE_ASPECT_8_5:SCALE_ASPECT_4_3; return true;
     }
     return false;
 }
+unsigned x7_aspect_index(ScalingMode mode) { return mode==SCALE_ASPECT_8_5?0:1; }
+ScalingMode x7_aspect_mode(size_t index) { return index==0?SCALE_ASPECT_8_5:SCALE_ASPECT_4_3; }
+const char *x7_aspect_label(ScalingMode mode) { return x7_aspect_index(mode)==0?"8:5":"4:3"; }
 void JE_clr256(SDL_Surface *screen) { SDL_FillRect(screen,NULL,0); }
 void JE_showVGA(void)
 {

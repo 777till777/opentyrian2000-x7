@@ -1,5 +1,12 @@
 # X7 port changelog
 
+## 2.0 RC — 2026-12-28
+- Simplified Graphics options to Aspect Ratio: 8:5 raw or 4:3 CRT. Removed nonfunctional desktop Display and Scaler controls.
+- Existing Center and Integer config values normalize to 4:3; Fit 8:5 and Fit 4:3 retain their output.
+- Retains 1.3 beta controls, save format, audio and sprite optimizations.
+- Public English game interface; no translated game assets or language catalogs.
+- Physical verification of this RC remains pending.
+
 ## 1.3 beta — 2026-12-28
 - Added a text caret, insertion, backspace and forward delete.
 - R1 must be held for one second to clear; early release or another key cancels.

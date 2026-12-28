@@ -61,42 +61,16 @@
 const char *opentyrian_str = "OpenTyrian2000";
 const char *opentyrian_version = OPENTYRIAN_VERSION;
 
-static size_t getDisplayPickerItemsCount(void)
-{
-	return 1 + (size_t)SDL_GetNumVideoDisplays();
-}
-
-static const char *getDisplayPickerItem(size_t i, char *buffer, size_t bufferSize)
-{
-	if (i == 0)
-		return "Window";
-
-	snprintf(buffer, bufferSize, "Display %d", (int)i);
-	return buffer;
-}
-
-static size_t getScalerPickerItemsCount(void)
-{
-	return (size_t)scalers_count;
-}
-
-static const char *getScalerPickerItem(size_t i, char *buffer, size_t bufferSize)
-{
-	(void)buffer, (void)bufferSize;
-
-	return scalers[i].name;
-}
-
 static size_t getScalingModePickerItemsCount(void)
 {
-	return (size_t)ScalingMode_MAX;
+	return 2;
 }
 
 static const char *getScalingModePickerItem(size_t i, char *buffer, size_t bufferSize)
 {
 	(void)buffer, (void)bufferSize;
 
-	return scaling_mode_names[i];
+	return x7_aspect_label(x7_aspect_mode(i));
 }
 
 void setupMenu(void)
@@ -109,8 +83,6 @@ void setupMenu(void)
 		MENU_ITEM_SOUND,
 		MENU_ITEM_JUKEBOX,
 		MENU_ITEM_DESTRUCT,
-		MENU_ITEM_DISPLAY,
-		MENU_ITEM_SCALER,
 		MENU_ITEM_SCALING_MODE,
 		MENU_ITEM_MUSIC_VOLUME,
 		MENU_ITEM_SOUND_VOLUME,
@@ -154,9 +126,7 @@ void setupMenu(void)
 		[MENU_GRAPHICS] = {
 			.header = "Graphics",
 			.items = {
-				{ MENU_ITEM_DISPLAY, "Display:", "Change the display mode.", getDisplayPickerItemsCount, getDisplayPickerItem },
-				{ MENU_ITEM_SCALER, "Scaler:", "Change the pixel art scaling algorithm.", getScalerPickerItemsCount, getScalerPickerItem },
-				{ MENU_ITEM_SCALING_MODE, "Scaling Mode:", "Change the scaling mode.", getScalingModePickerItemsCount, getScalingModePickerItem },
+				{ MENU_ITEM_SCALING_MODE, "Aspect Ratio:", "8:5 raw pixels, 4:3 original CRT aspect.", getScalingModePickerItemsCount, getScalingModePickerItem },
 				{ MENU_ITEM_DONE, "Done", "Return to the previous menu." },
 				{ -1 }
 			},
@@ -244,23 +214,8 @@ void setupMenu(void)
 
 			switch (menuItem->id)
 			{
-			case MENU_ITEM_DISPLAY:;
-				const char *value = "Window";
-				if (fullscreen_display >= 0)
-				{
-					snprintf(buffer, sizeof(buffer), "Display %d", fullscreen_display + 1);
-					value = buffer;
-				}
-
-				draw_font_hv_shadow(VGAScreen, xMenuItemValue, y, value, normal_font, left_aligned, 15, -3 + (selected ? 2 : 0) + (disabled ? -4 : 0), false, 2);
-				break;
-
-			case MENU_ITEM_SCALER:
-				draw_font_hv_shadow(VGAScreen, xMenuItemValue, y, scalers[scaler].name, normal_font, left_aligned, 15, -3 + (selected ? 2 : 0) + (disabled ? -4 : 0), false, 2);
-				break;
-
 			case MENU_ITEM_SCALING_MODE:
-				draw_font_hv_shadow(VGAScreen, xMenuItemValue, y, scaling_mode_names[scaling_mode], normal_font, left_aligned, 15, -3 + (selected ? 2 : 0) + (disabled ? -4 : 0), false, 2);
+				draw_font_hv_shadow(VGAScreen, xMenuItemValue, y, x7_aspect_label(scaling_mode), normal_font, left_aligned, 15, -3 + (selected ? 2 : 0) + (disabled ? -4 : 0), false, 2);
 				break;
 
 			case MENU_ITEM_MUSIC_VOLUME:
@@ -324,7 +279,6 @@ void setupMenu(void)
 		JE_mouseReplace();
 
 		bool mouseMoved = false;
-		int oldFullscreenDisplay = fullscreen_display;
 		do
 		{
 			SDL_Delay(16);
@@ -336,7 +290,7 @@ void setupMenu(void)
 			service_SDL_events(false);
 
 			mouseMoved = mouse_x != oldMouseX || mouse_y != oldMouseY;
-		} while (!(newkey || newmouse || mouseMoved || fullscreen_display != oldFullscreenDisplay));
+		} while (!(newkey || newmouse || mouseMoved));
 
 		if (currentPicker == MENU_ITEM_NONE)
 		{
@@ -375,8 +329,6 @@ void setupMenu(void)
 								{
 									switch (menuItems[*selectedMenuItemIndex].id)
 									{
-									case MENU_ITEM_DISPLAY:
-									case MENU_ITEM_SCALER:
 									case MENU_ITEM_SCALING_MODE:
 									{
 										action = true;
@@ -562,28 +514,12 @@ void setupMenu(void)
 					restart = true;
 					break;
 				}
-				case MENU_ITEM_DISPLAY:
-				{
-					JE_playSampleNum(S_CLICK);
-
-					currentPicker = selectedMenuItemId;
-					pickerSelectedIndex = (size_t)(fullscreen_display + 1);
-					break;
-				}
-				case MENU_ITEM_SCALER:
-				{
-					JE_playSampleNum(S_CLICK);
-
-					currentPicker = selectedMenuItemId;
-					pickerSelectedIndex = scaler;
-					break;
-				}
 				case MENU_ITEM_SCALING_MODE:
 				{
 					JE_playSampleNum(S_CLICK);
 
 					currentPicker = selectedMenuItemId;
-					pickerSelectedIndex = scaling_mode;
+					pickerSelectedIndex = x7_aspect_index(scaling_mode);
 					break;
 				}
 				case MENU_ITEM_MUSIC_VOLUME:
@@ -713,28 +649,9 @@ void setupMenu(void)
 
 				switch (selectedMenuItem->id)
 				{
-				case MENU_ITEM_DISPLAY:
-				{
-					if ((int)pickerSelectedIndex - 1 != fullscreen_display)
-						reinit_fullscreen((int)pickerSelectedIndex - 1);
-					break;
-				}
-				case MENU_ITEM_SCALER:
-				{
-					if (pickerSelectedIndex != scaler)
-					{
-						const int oldScaler = scaler;
-						if (!init_scaler(pickerSelectedIndex) &&  // try new scaler
-							!init_scaler(oldScaler))              // revert on fail
-						{
-							exit(EXIT_FAILURE);
-						}
-					}
-					break;
-				}
 				case MENU_ITEM_SCALING_MODE:
 				{
-					scaling_mode = pickerSelectedIndex;
+					scaling_mode = x7_aspect_mode(pickerSelectedIndex);
 					break;
 				}
 				default:
