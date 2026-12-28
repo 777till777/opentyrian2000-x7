@@ -34,7 +34,7 @@ The game data, including its soundtrack, is not included. The firmware and bootl
 
 Press **SELECT** in a name-entry field or on the title screen to open the virtual keyboard. D-pad moves, **A** selects, **B** inserts a space, **L1** deletes, **R1** clears, **START** accepts, **X/SELECT** cancels.
 
-![Synthetic preview of the virtual keyboard](docs/keyboard-preview.png)
+![OpenTyrian2000 X7 1.2 alpha keyboard — B SPACE, X/SELECT CANCEL](https://raw.githubusercontent.com/777till777/opentyrian2000-x7/v1.2-alpha/docs/keyboard-preview.png)
 
 In a level, press **SELECT** to open the virtual key-chord selector. Choose keys with A, use Y to toggle Tab, and send them once with START.
 
