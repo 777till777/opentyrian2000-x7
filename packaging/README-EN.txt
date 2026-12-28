@@ -1,8 +1,9 @@
-OpenTyrian2000 for X7 Game OS — 1.2 alpha
+OpenTyrian2000 for X7 Game OS — 1.3 beta
 =========================================
 
 Native MIPS32r2 port for R36SX; tested on the V2.6 revision running
-X7 Game OS 0.6.0-rc2. V2.7/V3.0 and other devices are not confirmed.
+X7 Game OS 0.6.0-rc3. Prior alpha builds were tested on rc2.
+V2.7/V3.0 and other devices are not confirmed.
 Not DOSBox, ArkOS, PortMaster or an x86 executable.
 
 Versions 0.1–0.3 were play-tested by an R36SX user. Version 0.2 fixed
@@ -11,9 +12,20 @@ Version 1.0 alpha changed virtual keyboard A/X bindings.
 Version 1.1 alpha optimizes background tile drawing and RGB565 conversion
 and provides live FPS/timing diagnostics. Full console FPS is unverified.
 Version 1.2 alpha separates SELECT (keyboard) from Y (Tab); B/X are swapped. The tester confirmed the revised controls on physical R36SX.
+1.3 beta adds caret editing, Help/FPS presets, and a multi-key state fix.
+The private 1.3 candidate was play-tested on R36SX; the tester reported
+that it worked. The public release finalizes the label and documentation.
+The sprite renderer uses
+an experimental validated opaque-sprite fast path. 14,400 synthetic
+full-frame comparisons matched the original. MIPS QEMU final repeated
+CPU-time microbenchmarks measured about 1.20–1.25x opaque rendering;
+actual device FPS gains are not verified.
+The audio mixer and driver path are unchanged; a synthetic 96,000-sample
+regression test passed on both 1.2 and 1.3 with partial writes.
 The new bindings were tested with a simulated controller in MIPS QEMU.
-The tester reports testing the latest builds on R36SX V2.6 / X7 0.6.0-rc2;
-measured full-game FPS for 1.1 and broader compatibility are not established.
+Prior alpha builds were tested on R36SX V2.6 / X7 0.6.0-rc2.
+The 1.3 candidate was tested on 0.6.0-rc3.
+Full-game FPS and broader compatibility are not established.
 
 Installation
 ------------
@@ -25,7 +37,7 @@ Installation
    Alternatively use your own legally obtained copy, e.g. GOG:
    https://www.gog.com/en/game/tyrian_2000
    Tyrian 2.1 data is incompatible. Game data is not GPL-licensed engine code.
-3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.2 alpha).
+3. Launch Games -> Ports -> OpenTyrian2000 (X7 1.3 beta).
    Rescan or restart if it does not appear.
 
 Updates: back up your saved games and old executable, then merge roms
@@ -40,12 +52,16 @@ L1/L2: left sidekick; R1/R2: right sidekick. FN: X7 system menu.
 
 On-screen keyboard: press SELECT at the title screen, in the save-name field,
 or when entering a high-score name.
-D-pad: move; A: choose character; B: space; L1: backspace; R1: clear.
+D-pad: move; A: insert character; B: space. L2/R2: move text caret.
+L1: backspace; Y: forward delete; hold R1 for 1 second to clear.
+Release R1 early or press another button to cancel the clear.
 START: accept; X/SELECT: cancel. Maximum save name length is 14
 characters; high-score name 28. The original font limits characters.
 
 In a level, press SELECT to open the key-chord selector.
-D-pad: move; A: toggle a key; L1: clear; START: send selected keys once;
+D-pad: move; A: toggle a key; L1: clear; L2: Help preset (F1);
+R2: FPS preset (F10+Backspace). Selected keys are listed above the grid.
+START: send selected keys once;
 X/SELECT: cancel. Y toggles Tab in the selector; otherwise Y is Tab.
 
 Save between levels: Options -> Save Game -> select a slot (B).
@@ -56,12 +72,16 @@ the game menu rather than the firmware menu to preserve settings.
 
 Performance diagnostics (1.1 alpha)
 -----------------------------------
-In a level, press SELECT, choose F10 and BKSP with A, then press START.
+In a level, press SELECT, then R2 and START (or manually choose F10 and BKSP with A).
 Toggle off with the same chord. The display updates once a second:
 FPS is completed gameplay frames per second; GAME is other game work
 and scheduling; WAIT is the original game timer wait; RGB is VGA-to-
 RGB565 conversion; LCD is the full X7 video driver call. The last four
 are mean milliseconds per frame. Lines are also logged as x7-perf.
+For A/B testing, add "--x7-no-fast-sprites" to the launch.args array in
+roms/ports/opentyrian2000/config.json to disable sprite prevalidation,
+then relaunch. Remove the argument to restore the default. This does not
+change saves or firmware. The clipped cursor path stays optimized.
 Compare the same level, speed and detail; optionally compare with
 music disabled. Long pauses reset the sampling window.
 

@@ -82,3 +82,23 @@ Only supported game screens open the on-screen keyboard. In flight SELECT
 opens the chord selector immediately; Y toggles Tab within it. All modal
 inputs are suppressed until released. B and X swap roles, including space and cancel in the keyboard. A (Space) also confirms the save-name
 and high-score-name dialogs. No changes to binary save formats or gameplay physics.
+
+## 1.3 beta
+
+The virtual keyboard has an insertion caret and protects clearing the line with a deliberate one-second R1 hold. L2/R2 move the caret, L1 backspaces and Y forward deletes. In chord mode, L2 and R2 preset Help/FPS respectively; START commits once. The selected keys are shown as text as well as highlighted in the grid. SDL keyboard state now tracks all held keys independently of the engine's one-shot key flags. No timing, audio or save-format change.
+
+### Sprite rendering optimization
+During each Sprite2 sheet load, a bounded validation pass marks sprites whose
+compressed command geometry fits 12×14 and whose commands remain inside the
+sheet. One byte per sprite plus an owning count is stored alongside the sheet;
+no decoded graphics are cached. The opaque draw fast path is selected only
+when the validated geometry fits the surface with matching pitch. All other
+draws retain the original path. A separate opaque clipped path clips each run
+once. Filtered/blended/darkened modes are unchanged. Metadata is freed with
+the associated sheet and failed allocation falls back to the original path.
+Tests compare 14,400 synthetic full frames including nonstandard geometry and
+edges, and verify cleanup/fallback. CPU-time MIPS QEMU final repeated timings
+showed 1.20–1.25× for opaque gameplay sprites, 1.24–1.31× for opaque clipped
+sprites. They do not establish real device FPS improvement.
+The `--x7-no-fast-sprites` startup argument disables prevalidation for A/B
+tests; clipped run optimization remains enabled. No OS modifications.

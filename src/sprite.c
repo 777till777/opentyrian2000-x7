@@ -1,3 +1,4 @@
+/* Modified for the X7 Game native port, 2026-12-28. See X7-PORT-NOTES.md. */
 /* 
  * OpenTyrian: A modern cross-platform port of Tyrian
  * Copyright (C) 2007-2009  The OpenTyrian Development Team
@@ -498,16 +499,59 @@ void JE_loadCompShapes(Sprite2_array *sprite2s, char s)
 	fclose(f);
 }
 
+/* Identify bounded 12x14 sprites once at load. Unrecognized layouts keep
+ * the existing renderer. Optional cache: allocation failure is harmless.
+ */
+bool x7_sprite2_fast_enabled = true;
+
+void x7_sprite2_prepare(Sprite2_array *sheet)
+{
+    free(sheet->x7_fast_12x14);
+    sheet->x7_fast_12x14=NULL;
+    sheet->x7_fast_count=0;
+    if (!x7_sprite2_fast_enabled || !sheet->data || sheet->size < 2) return;
+    unsigned int table=sheet->data[0] | ((unsigned int)sheet->data[1]<<8);
+    if (table < 2 || table & 1 || table > sheet->size) return;
+    Uint8 *fast=calloc(table/2,1);
+    if (!fast) return;
+    for (unsigned int i=0; i<table/2; ++i) {
+        unsigned int pos=sheet->data[2*i] | ((unsigned int)sheet->data[2*i+1]<<8);
+        if (pos < table || pos >= sheet->size) continue;
+        unsigned int row=0,x=0;
+        while (pos < sheet->size) {
+            unsigned int cmd=sheet->data[pos++];
+            if (cmd == 15) { fast[i]=1; break; }
+            unsigned int count=cmd>>4;
+            x+=cmd&15;
+            if (row >= 14 || x > 12) break;
+            if (!count) {
+                if (x != 12) break;
+                x=0; ++row;
+            } else {
+                x+=count;
+                if (x>12 || count>sheet->size-pos) break;
+                pos+=count;
+            }
+        }
+    }
+    sheet->x7_fast_12x14=fast;
+    sheet->x7_fast_count=table/2;
+}
+
 void JE_loadCompShapesB(Sprite2_array *sprite2s, FILE *f)
 {
 	assert(sprite2s->data == NULL);
 
 	sprite2s->data = malloc(sprite2s->size);
 	fread_u8_die(sprite2s->data, sprite2s->size, f);
+    x7_sprite2_prepare(sprite2s);
 }
 
 void free_sprite2s(Sprite2_array *sprite2s)
 {
+    free(sprite2s->x7_fast_12x14);
+    sprite2s->x7_fast_12x14=NULL;
+    sprite2s->x7_fast_count=0;
 	free(sprite2s->data);
 	sprite2s->data = NULL;
 
@@ -524,6 +568,27 @@ void blit_sprite2(SDL_Surface *surface, int x, int y, Sprite2_array sprite2s, un
 	
 	const Uint8 *data = sprite2s.data + SDL_SwapLE16(((Uint16 *)sprite2s.data)[index - 1]);
 	
+    /* Only validated geometry and fully contained bounds may take this
+     * path. Preserve the original renderer for every other case.
+     */
+    if (index && index <= sprite2s.x7_fast_count && sprite2s.x7_fast_12x14[index-1] &&
+        surface->pitch == VGAScreen->pitch && surface->pitch >= 12 && surface->h >= 14 &&
+        (unsigned int)x <= (unsigned int)(surface->pitch-12) &&
+        (unsigned int)y <= (unsigned int)(surface->h-14)) {
+        while (*data != 0x0f) {
+            unsigned int cmd=*data++, count=cmd>>4;
+            pixels+=cmd&15;
+            if (!count) {
+                // Last row may end exactly at the framebuffer boundary.
+                if (*data == 0x0f) return;
+                pixels+=surface->pitch-12;
+                continue;
+            }
+            do {*pixels++=*data++;} while(--count);
+        }
+        return;
+    }
+
 	for (; *data != 0x0f; ++data)
 	{
 		pixels += *data & 0x0f;                   // second nibble: transparent pixel count
@@ -550,45 +615,54 @@ void blit_sprite2(SDL_Surface *surface, int x, int y, Sprite2_array sprite2s, un
 	}
 }
 
+/* X7: clip each compressed opaque run once, not every literal pixel.
+ * Retain the original row marker, padded-pitch clipping and transparent
+ * run semantics (including opaque palette index zero).
+ */
 void blit_sprite2_clip(SDL_Surface *surface, int x, int y, Sprite2_array sprite2s, unsigned int index)
 {
-	assert(surface->format->BitsPerPixel == 8);
+    assert(surface->format->BitsPerPixel == 8);
+    const int pitch = surface->pitch;
 
-	const Uint8 *data = sprite2s.data + SDL_SwapLE16(((Uint16 *)sprite2s.data)[index - 1]);
+    const Uint8 *data = sprite2s.data + SDL_SwapLE16(((Uint16 *)sprite2s.data)[index - 1]);
 
-	for (; *data != 0x0f; ++data)
-	{
-		if (y >= surface->h)
-			return;
+    while (*data != 0x0f)
+    {
+        if (y >= surface->h)
+            return;
 
-		Uint8 skip_count = *data & 0x0f;
-		Uint8 fill_count = (*data >> 4) & 0x0f;
+        unsigned int cmd = *data++;
+        int count = cmd >> 4;
 
-		x += skip_count;
+        x += cmd & 15;
+        if (count == 0)
+        {
+            ++y;
+            x -= 12;
+            continue;
+        }
 
-		if (fill_count == 0) // move to next pixel row
-		{
-			y += 1;
-			x -= 12;
-		}
-		else if (y >= 0)
-		{
-			Uint8 *const pixel_row = (Uint8 *)surface->pixels + (y * surface->pitch);
-			do
-			{
-				++data;
+        int end = x + count;
+        if (y >= 0 && pitch >= count && (unsigned int)x <= (unsigned int)(pitch - count))
+        {
+            Uint8 *dst = (Uint8 *)surface->pixels + y * pitch + x;
+            for (int j = 0; j < count; ++j)
+                dst[j] = data[j];
+        }
+        else if (y >= 0 && end > 0 && x < pitch)
+        {
+            int first = x < 0 ? 0 : x;
+            int last = end > pitch ? pitch : end;
+            Uint8 *dst = (Uint8 *)surface->pixels + y * pitch + first;
+            const Uint8 *src = data + (first - x);
+            int n = last - first;
+            for (int j = 0; j < n; ++j)
+                dst[j] = src[j];
+        }
 
-				if (x >= 0 && x < surface->pitch)
-					pixel_row[x] = *data;
-				x += 1;
-			} while (--fill_count);
-		}
-		else
-		{
-			data += fill_count;
-			x += fill_count;
-		}
-	}
+        x = end;
+        data += count;
+    }
 }
 
 // does not clip on left or right edges of surface
@@ -860,4 +934,5 @@ void free_main_shape_tables(void)
 	free_sprite2s(&spriteSheet10);
 	free_sprite2s(&spriteSheet11);
 	free_sprite2s(&spriteSheet12);
+	free_sprite2s(&spriteSheetT2000);
 }

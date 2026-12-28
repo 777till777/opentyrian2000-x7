@@ -1,5 +1,16 @@
 # X7 port changelog
 
+## 1.3 beta — 2026-12-28
+- Added a text caret, insertion, backspace and forward delete.
+- R1 must be held for one second to clear; early release or another key cancels.
+- Key-chord selection summary and Help/FPS presets (L2/R2, then START).
+- Fixed aggregate keydown state when one of multiple buttons is released.
+- Prevalidated opaque Sprite2 fast path for fully contained 12×14 sprites; original fallback for edge or nonstandard geometry. Optimized clipped opaque runs.
+- Audio regression test: 96,000 synthetic PCM samples verified with partial writes.
+- Added `--x7-no-fast-sprites` to disable prevalidation for comparison testing.
+- The tester reported that the private candidate worked on R36SX V2.6 / X7 0.6.0-rc3; the public release finalizes the label and documentation.
+
+
 ## 1.2 alpha — 2026-12-28
 - SELECT opens text entry or the in-game key chord selector; Y is a separate Tab.
 - B maps to Enter, X maps to Escape; SELECT or X cancels the on-screen keyboard.

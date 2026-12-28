@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")"
 ROOT="$PWD"
-VERSION=1.2-alpha
+VERSION=1.3-beta
 [ -f opentyrian2000 ] || { echo 'Build opentyrian2000 first.' >&2; exit 1; }
 mkdir -p dist
 OUT="$ROOT/dist"
@@ -16,6 +16,7 @@ cp packaging/config.json packaging/boxart.png packaging/README-EN.txt packaging/
 cp packaging/PUT-TYRIAN-2000-DATA-HERE.txt "$PORT/data/"
 cp packaging/README-EN.txt packaging/README-UK.txt "$STAGE/"
 cp docs/keyboard-preview.png "$STAGE/Keyboard-preview.png"
+cp docs/key-combo-preview.png "$STAGE/Key-combo-preview.png"
 
 # Explicit source allowlist; exclude binaries, local game data, saves and logs.
 SRC="$STAGE/source/opentyrian2000-x7-$VERSION"
@@ -30,7 +31,7 @@ tar -czf "$STAGE/OpenTyrian2000-x7-source.tar.gz" -C "$STAGE/source" "opentyrian
   sha256sum roms/ports/opentyrian2000/opentyrian2000 OpenTyrian2000-x7-source.tar.gz > SHA256SUMS.txt
   ARCHIVE="$OUT/OpenTyrian2000-X7-$VERSION.zip"
   rm -f "$ARCHIVE"
-  zip -q -r "$ARCHIVE" roms README-EN.txt README-UK.txt Keyboard-preview.png OpenTyrian2000-x7-source.tar.gz SHA256SUMS.txt
+  zip -q -r "$ARCHIVE" roms README-EN.txt README-UK.txt Keyboard-preview.png Key-combo-preview.png OpenTyrian2000-x7-source.tar.gz SHA256SUMS.txt
 )
 (
   cd "$OUT"

@@ -60,3 +60,9 @@ checks do not measure full-game FPS on physical hardware.
 ### 1.2 alpha verification (2026-12-28)
 
 Cross-compiled with the same MIPS toolchain; simulated joy_key test verifies independent SELECT, Y/Tab, X/Escape, B/Enter, held/released controls, name entry, cancellation and key chords. Smoke test passed on QEMU with silent PCM and synthetic framebuffer. The 1.2 test build was also play-tested on R36SX; the tester confirmed the revised controls worked. The 1.2 alpha rebuild changes only the release version string and documentation.
+
+### 1.3 beta verification (2026-12-28)
+
+The MIPS QEMU SysV controller test exercises caret movement, insertion, deletion, length limits, accidental-clear protection and Help/FPS presets. The multikey test verifies partial release, duplicates, modal suppression and independent held-key state. Sprite2 tests compare 14,400 randomized full frames across all twelve draw entry points, including nonstandard geometry, padded pitch, edge bounds and metadata ownership/free/reuse. CPU-time MIPS QEMU benchmark final runs measured about 1.20–1.25× for opaque gameplay sprites and 1.24–1.31× for opaque clipped sprites; timings varied and are not measured hardware FPS. The tester reported that the private 1.3 candidate worked on R36SX V2.6 running X7 0.6.0-rc3; this public rebuild changes only the release label and documentation. Real hardware FPS is not measured.
+
+Audio regression: synthetic 96,000 nonzero samples through the actual audio mixer and stereo PCM backend, with mock driver partial writes, passed in 1.2 and 1.3 (no incorrect samples, no simulated buffer underruns). No original game audio is needed. See tests/audio_regression_test.c and tests/audio_regression_driver.c. These tests do not measure analog output noise.

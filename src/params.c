@@ -1,3 +1,4 @@
+/* Modified for the X7 Game native port, 2026-12-28. See X7-PORT-NOTES.md. */
 /* 
  * OpenTyrian: A modern cross-platform port of Tyrian
  * Copyright (C) 2007-2009  The OpenTyrian Development Team
@@ -24,6 +25,7 @@
 #include "loudness.h"
 #include "network.h"
 #include "opentyr.h"
+#include "sprite.h"
 #include "varz.h"
 #include "xmas.h"
 
@@ -49,6 +51,7 @@ void JE_paramCheck(int argc, char *argv[])
 		{ 's', 's', "no-sound",          false },
 		{ 'j', 'j', "no-joystick",       false },
 		{ 'x', 'x', "no-xmas",           false },
+		{ 258, 0,   "x7-no-fast-sprites", false },
 		
 		{ 't', 't', "data",              true },
 		
@@ -91,7 +94,8 @@ void JE_paramCheck(int argc, char *argv[])
 			       "  -h, --help                   Show help about options\n\n"
 			       "  -s, --no-sound               Disable audio\n"
 			       "  -j, --no-joystick            Disable joystick/gamepad input\n"
-			       "  -x, --no-xmas                Disable Christmas mode\n\n"
+			       "  -x, --no-xmas                Disable Christmas mode\n"
+			       "  --x7-no-fast-sprites         Disable prevalidated sprite fast path\n\n"
 			       "  -t, --data=DIR               Set Tyrian data directory\n\n"
 			       "  -n, --net=HOST[:PORT]        Start a networked game\n"
 			       "  --net-player-name=NAME       Sets local player name in a networked game\n"
@@ -102,6 +106,10 @@ void JE_paramCheck(int argc, char *argv[])
 			exit(0);
 			break;
 			
+		case 258:
+			x7_sprite2_fast_enabled = false;
+			break;
+
 		case 's':
 			// Disables sound/music usage
 			audio_disabled = true;

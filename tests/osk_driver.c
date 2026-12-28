@@ -9,7 +9,8 @@ int video_driver_disp_frame(void *pixels,int w,int h,int pitch)
 {
     if(w!=320 || (h!=200 && h!=240) || pitch!=640) return -1;
     const char *path=getenv("X7_OSK_CAPTURE");
-    if(path && ++frames==2) {
+    const char *which=getenv("X7_OSK_CAPTURE_FRAME");
+    if(path && ++frames==(which?atoi(which):2)) {
         FILE *f=fopen(path,"wb"); if(!f)return -1;
         fprintf(f,"P6\n%d %d\n255\n",w,h);
         uint16_t *p=pixels;

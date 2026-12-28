@@ -1,3 +1,4 @@
+/* Modified for the X7 Game native port, 2026-12-28. See X7-PORT-NOTES.md. */
 /*
  * OpenTyrian: A modern cross-platform port of Tyrian
  * Copyright (C) 2007-2009  The OpenTyrian Development Team
@@ -90,6 +91,8 @@ typedef struct
 {
 	size_t size;
 	Uint8 *data;
+    Uint8 *x7_fast_12x14;
+    unsigned int x7_fast_count;
 }
 Sprite2_array;
 
@@ -117,6 +120,8 @@ extern Sprite2_array spriteSheetT2000; // fka shapesT2k
 void JE_loadCompShapes(Sprite2_array *, char s);
 void JE_loadCompShapesB(Sprite2_array *, FILE *f);
 void free_sprite2s(Sprite2_array *);
+extern bool x7_sprite2_fast_enabled; /* set at startup, before loading sheets */
+void x7_sprite2_prepare(Sprite2_array *);
 
 void blit_sprite2(SDL_Surface *, int x, int y, Sprite2_array, unsigned int index);
 void blit_sprite2_clip(SDL_Surface *, int x, int y, Sprite2_array, unsigned int index);

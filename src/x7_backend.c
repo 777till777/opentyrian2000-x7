@@ -225,8 +225,12 @@ void x7_pad_close(void)
 #define PAD_B PB(14)
 #define PAD_SELECT PB(0)
 #define PAD_Y PB(15)
-#define PAD_L (PB(10)|PB(8))
-#define PAD_R (PB(11)|PB(9))
+#define PAD_L1 PB(10)
+#define PAD_R1 PB(11)
+#define PAD_L2 PB(8)
+#define PAD_R2 PB(9)
+#define PAD_L (PAD_L1|PAD_L2)
+#define PAD_R (PAD_R1|PAD_R2)
 #define PAD_START PB(3)
 #define PAD_DIR (PAD_UP|PAD_RIGHT|PAD_DOWN|PAD_LEFT)
 #define PAD_USED (PAD_DIR|PAD_X|PAD_A|PAD_B|PAD_SELECT|PAD_Y|PAD_L|PAD_R|PAD_START)
@@ -292,7 +296,36 @@ static const struct { const char *label; SDL_Scancode scan; } osk_buttons[]={
  {"BKSP",SDL_SCANCODE_BACKSPACE},{"/",SDL_SCANCODE_SLASH},{"\\",SDL_SCANCODE_BACKSLASH},{"-",SDL_SCANCODE_MINUS},{"SCROL",SDL_SCANCODE_SCROLLLOCK},{"NUM",SDL_SCANCODE_NUMLOCKCLEAR},
  {"C",SDL_SCANCODE_C},{"P",SDL_SCANCODE_P},{"ESC",SDL_SCANCODE_ESCAPE},{"CTRL",SDL_SCANCODE_LCTRL},{"ALT",SDL_SCANCODE_LALT},{"ENTER",SDL_SCANCODE_RETURN}
 };
-static void osk_draw(const char *text, size_t limit, int cursor, const Uint8 *keys)
+/* Keep a readable selected-key summary independent of the grid highlight.
+ * The grid is authoritative even if an unusually large chord is truncated. */
+static void osk_combo_summary(const Uint8 *keys, char first[49], char second[49])
+{
+    unsigned count=0;
+    for(size_t i=0;i<sizeof osk_buttons/sizeof osk_buttons[0];i++)
+        if(keys[osk_buttons[i].scan]) count++;
+    snprintf(first,49,"SELECTED %u:",count);
+    second[0]=0;
+    if(!count) {SDL_strlcat(first," NONE",49);return;}
+    char *line=first;
+    bool first_key=true;
+    for(size_t i=0;i<sizeof osk_buttons/sizeof osk_buttons[0];i++) {
+        if(!keys[osk_buttons[i].scan]) continue;
+        const char *label=osk_buttons[i].label;
+        const char *separator=first_key||!line[0]?" ":" + ";
+        if(strlen(line)+strlen(separator)+strlen(label)>48) {
+            if(line==second) {
+                if(strlen(second)>44) second[44]=0;
+                SDL_strlcat(second," ...",49);
+                return;
+            }
+            line=second;separator="";
+        }
+        SDL_strlcat(line,separator,49);SDL_strlcat(line,label,49);
+        first_key=false;
+    }
+}
+static void osk_draw(const char *text, size_t limit, int cursor, size_t pos,
+                     unsigned clear_progress, const Uint8 *keys)
 {
     const bool combo=keys!=NULL;
     const uint16_t bg=0x0843, panel=0x1948, border=0x4aef, white=0xffff,
@@ -304,15 +337,24 @@ static void osk_draw(const char *text, size_t limit, int cursor, const Uint8 *ke
         char count[16]; snprintf(count,sizeof count,"%u / %u",(unsigned)strlen(text),(unsigned)limit);
         osk_rect(16,34,288,32,bg);
         int scale=limit<=23?2:1;
-        osk_text(22,43,text,scale,white);
-        osk_rect(22+(int)strlen(text)*6*scale,43,scale,7*scale,accent);
+        osk_text(22,38,text,scale,white);
+        /* Underline the insertion position without covering its character. */
+        osk_rect(22+(int)pos*6*scale,38+7*scale+1,5*scale,2,accent);
         osk_text(304-(int)strlen(count)*6,57,count,1,accent);
+        if(clear_progress) {
+            osk_text(22,57,"HOLD TO CLEAR",1,marked);
+            osk_rect(108,58,96,5,border);
+            osk_rect(109,59,(94*clear_progress)/10,3,marked);
+        }
     } else {
-        osk_center(12,34,296,"SELECT KEYS TO PRESS TOGETHER",1,white);
-        osk_center(12,45,296,"START SENDS ONCE - X/SELECT CANCEL",1,accent);
+        char line1[49],line2[49];
+        osk_combo_summary(keys,line1,line2);
+        osk_text(16,34,line1,1,accent);
+        if(line2[0]) osk_text(16,45,line2,1,accent);
+        else osk_text(16,45,"START SENDS SELECTED KEYS ONCE",1,white);
     }
-    int cols=combo?6:10, rows=combo?6:4, cell_w=combo?48:29, cell_h=combo?17:23;
-    int origin_x=combo?16:15, origin_y=combo?58:72;
+    int cols=combo?6:10, rows=combo?6:4, cell_w=combo?48:29, cell_h=combo?17:21;
+    int origin_x=combo?16:15, origin_y=combo?58:70;
     for(int r=0;r<rows;r++) for(int col=0;col<cols;col++) {
         int i=r*cols+col,x=origin_x+col*cell_w,y=origin_y+r*cell_h;
         const bool active=combo && keys[osk_buttons[i].scan];
@@ -326,11 +368,13 @@ static void osk_draw(const char *text, size_t limit, int cursor, const Uint8 *ke
         if(active && i==cursor) osk_rect(x+2,y+2,3,3,marked);
     }
     if(combo) {
-        osk_center(8,166,304,"D-PAD MOVE  A TOGGLE  Y TAB  L1 CLEAR",1,white);
-        osk_center(8,178,304,"START SEND   X/SELECT CANCEL",1,accent);
+        osk_center(8,161,304,"D-PAD MOVE  A TOGGLE  Y TAB  L1 CLEAR",1,white);
+        osk_center(8,172,304,"L2 HELP PRESET  R2 FPS PRESET",1,accent);
+        osk_center(8,183,304,"START SEND   X/SELECT CANCEL",1,white);
     } else {
-        osk_center(8,169,304,"D-PAD MOVE  A LETTER  B SPACE  L1 DEL",1,white);
-        osk_center(8,181,304,"R1 CLEAR  START ACCEPT  X/SELECT CANCEL",1,accent);
+        osk_center(8,159,304,"D-PAD MOVE  A LETTER  B SPACE",1,white);
+        osk_center(8,170,304,"L2/R2 CURSOR  L1 BKSP  Y DELETE",1,white);
+        osk_center(8,181,304,"HOLD R1 CLEAR  START OK  X/SELECT CANCEL",1,accent);
     }
     int h=frame_height;
     for(int y=0;y<h;y++)
@@ -341,14 +385,18 @@ static bool osk_run(char *text,size_t limit,Uint8 *keys)
 {
     if(!pad || !video_active || !frame_height) return false;
     int cols=keys?6:10, rows=keys?6:4, cursor=0;
-    size_t len=text?strlen(text):0;
-    uint32_t old=*pad & PAD_USED, repeat_dir=0, repeat_at=0;
+    size_t len=text?strlen(text):0, pos=len;
+    uint32_t old=*pad & PAD_USED, repeat_mask=0, repeat_at=0, clear_since=0;
+    /* A shoulder held when opening the keyboard must never arm clear. */
+    bool clear_armed=false;
+    unsigned clear_progress=0;
     bool accepted=false, done=false, dirty=true;
     while(!done) {
         uint32_t raw=*pad & PAD_USED, pressed=raw & ~old;
-        uint32_t now=SDL_GetTicks(), dir=raw & PAD_DIR;
-        if(dir!=repeat_dir) {repeat_dir=dir;repeat_at=now+320;}
-        else if(dir && (int32_t)(now-repeat_at)>=0) {pressed|=dir;repeat_at=now+95;}
+        uint32_t now=SDL_GetTicks();
+        uint32_t repeatable=raw & (PAD_DIR|(keys?0:(PAD_L2|PAD_R2|PAD_L1|PAD_Y)));
+        if(repeatable!=repeat_mask) {repeat_mask=repeatable;repeat_at=now+320;}
+        else if(repeatable && (int32_t)(now-repeat_at)>=0) {pressed|=repeatable;repeat_at=now+95;}
         old=raw;
         if(pressed & PAD_LEFT)  {cursor=cursor/cols*cols+(cursor%cols+cols-1)%cols;dirty=true;}
         if(pressed & PAD_RIGHT) {cursor=cursor/cols*cols+(cursor%cols+1)%cols;dirty=true;}
@@ -359,18 +407,48 @@ static bool osk_run(char *text,size_t limit,Uint8 *keys)
         else if(keys) {
             if(pressed & PAD_A) {keys[osk_buttons[cursor].scan]^=1;dirty=true;}
             if(pressed & PAD_Y) {keys[SDL_SCANCODE_TAB]^=1;dirty=true;}
-            if(pressed & PAD_L) {memset(keys,0,SDL_NUM_SCANCODES);dirty=true;}
+            if(pressed & PAD_L1) {memset(keys,0,SDL_NUM_SCANCODES);dirty=true;}
+            if(pressed & PAD_L2) {
+                memset(keys,0,SDL_NUM_SCANCODES);
+                keys[SDL_SCANCODE_F1]=1;dirty=true;
+            }
+            if(pressed & PAD_R2) {
+                memset(keys,0,SDL_NUM_SCANCODES);
+                keys[SDL_SCANCODE_F10]=keys[SDL_SCANCODE_BACKSPACE]=1;dirty=true;
+            }
         } else {
-            if((pressed & PAD_A) && len<limit) {text[len++]=osk_letters[cursor];text[len]=0;dirty=true;}
-            if((pressed & PAD_B) && len<limit) {text[len++]=' ';text[len]=0;dirty=true;}
-            if((pressed & PAD_L) && len) {text[--len]=0;dirty=true;}
-            if(pressed & PAD_R) {len=0;text[0]=0;dirty=true;}
+            if((pressed & PAD_L2) && pos) {pos--;dirty=true;}
+            if((pressed & PAD_R2) && pos<len) {pos++;dirty=true;}
+            if((pressed & PAD_A) && len<limit) {
+                memmove(text+pos+1,text+pos,len-pos+1);text[pos++]=osk_letters[cursor];len++;dirty=true;
+            }
+            if((pressed & PAD_B) && len<limit) {
+                memmove(text+pos+1,text+pos,len-pos+1);text[pos++]=' ';len++;dirty=true;
+            }
+            if((pressed & PAD_L1) && pos) {
+                memmove(text+pos-1,text+pos,len-pos+1);pos--;len--;dirty=true;
+            }
+            if((pressed & PAD_Y) && pos<len) {
+                memmove(text+pos,text+pos+1,len-pos);len--;dirty=true;
+            }
+            if((pressed & PAD_R1) && !(pressed & ~PAD_R1) && len) {clear_armed=true;clear_since=now;clear_progress=1;dirty=true;}
+            /* Release R1 early to cancel. Even holding it through another
+             * edit cannot repeatedly clear subsequently typed text. */
+            if(clear_armed) {
+                if(!(raw & PAD_R1) || (pressed & ~PAD_R1)) {clear_armed=false;clear_progress=0;dirty=true;}
+                else if(now-clear_since>=1000) {
+                    text[0]=0;len=pos=0;clear_armed=false;clear_progress=0;dirty=true;
+                } else {
+                    unsigned progress=1+(now-clear_since)/100;
+                    if(progress!=clear_progress) {clear_progress=progress;dirty=true;}
+                }
+            }
         }
-        if(dirty && !done) {osk_draw(text,limit,cursor,keys);dirty=false;}
+        if(dirty && !done) {osk_draw(text,limit,cursor,pos,clear_progress,keys);dirty=false;}
         if(!done) SDL_Delay(15);
     }
     /* Consume all modal inputs, including the still-held close button, until
-     * physically released. Never leak START into pause or B into game menus. */
+     * physically released. Never leak START into pause or X into game menus. */
     suppressed |= *pad & PAD_USED;
     previous=0;
     video_frame(frame,320,frame_height,640);

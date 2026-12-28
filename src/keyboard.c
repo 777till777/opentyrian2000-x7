@@ -1,3 +1,4 @@
+/* Modified for the X7 Game native port, 2026-12-28. See X7-PORT-NOTES.md. */
 /* Modified for the X7 Game native port, 2026-12-27. See X7-PORT-NOTES.md. */
 /*
  * OpenTyrian: A modern cross-platform port of Tyrian
@@ -46,6 +47,34 @@ Sint32 mouse_x, mouse_y;
 bool windowHasFocus;
 
 Uint8 keysactive[SDL_NUM_SCANCODES];
+
+/* Keep held keys independent of keysactive: the engine intentionally clears
+ * entries after one-shot actions, and the virtual keyboard injects transient
+ * chords. Neither changes whether a physical key is still held. */
+static Uint8 held_keys[SDL_NUM_SCANCODES];
+static unsigned int held_key_count;
+
+static void reset_key_state(void)
+{
+	memset(held_keys, 0, sizeof held_keys);
+	held_key_count = 0;
+	memset(keysactive, 0, sizeof keysactive);
+	keydown = false;
+}
+
+static void update_key_state(SDL_Scancode scan, bool down)
+{
+	if (held_keys[scan] != down)
+	{
+		held_keys[scan] = down;
+		if (down)
+			++held_key_count;
+		else
+			--held_key_count;
+	}
+	keysactive[scan] = down;
+	keydown = held_key_count != 0;
+}
 
 bool new_text;
 char last_text[SDL_TEXTINPUTEVENT_TEXT_SIZE];
@@ -101,7 +130,8 @@ void init_keyboard(void)
 	//SDL_EnableKeyRepeat(500, 60); TODO Find if SDL2 has an equivalent.
 
 	newkey = newmouse = false;
-	keydown = mousedown = false;
+	reset_key_state();
+	mousedown = false;
 
 	SDL_ShowCursor(SDL_FALSE);
 
@@ -179,6 +209,9 @@ void service_SDL_events(JE_boolean clear_new)
 				break;
 
 			case SDL_KEYDOWN:
+				if ((unsigned int)ev.key.keysym.scancode >= SDL_NUM_SCANCODES)
+					break;
+
 				/* <alt><enter> toggle fullscreen */
 				if (ev.key.keysym.mod & KMOD_ALT && ev.key.keysym.scancode == SDL_SCANCODE_RETURN)
 				{
@@ -186,19 +219,19 @@ void service_SDL_events(JE_boolean clear_new)
 					break;
 				}
 
-				keysactive[ev.key.keysym.scancode] = 1;
+				update_key_state(ev.key.keysym.scancode, true);
 
 				newkey = true;
 				lastkey_scan = ev.key.keysym.scancode;
 				lastkey_mod = ev.key.keysym.mod;
-				keydown = true;
 
 				mouseInactive = true;
 				return;
 
 			case SDL_KEYUP:
-				keysactive[ev.key.keysym.scancode] = 0;
-				keydown = false;
+				if ((unsigned int)ev.key.keysym.scancode >= SDL_NUM_SCANCODES)
+					break;
+				update_key_state(ev.key.keysym.scancode, false);
 				return;
 
 			case SDL_MOUSEMOTION:
@@ -298,8 +331,8 @@ static void x7_reset_modal_input(void)
 {
     SDL_FlushEvents(SDL_KEYDOWN, SDL_KEYUP);
     SDL_FlushEvent(SDL_TEXTINPUT);
-    memset(keysactive, 0, sizeof keysactive);
-    newkey = keydown = new_text = false;
+    reset_key_state();
+    newkey = new_text = false;
 }
 bool x7_keyboard_text(char *text, size_t max_chars)
 {
