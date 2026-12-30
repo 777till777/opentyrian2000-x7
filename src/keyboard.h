@@ -58,5 +58,6 @@ void sleep_game(void);
 void JE_clearKeyboard(void);
 bool x7_keyboard_text(char *text, size_t max_chars);
 bool x7_keyboard_game_combo(void);
+bool x7_keyboard_controls_help(void);
 
 #endif /* KEYBOARD_H */

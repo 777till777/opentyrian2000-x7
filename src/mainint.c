@@ -1530,22 +1530,23 @@ JE_boolean JE_inGameSetup(void)
 		MENU_ITEM_EFFECTS_VOLUME,
 		MENU_ITEM_DETAIL_LEVEL,
 		MENU_ITEM_GAME_SPEED,
+		MENU_ITEM_CONTROLS_HELP,
 		MENU_ITEM_RETURN_TO_GAME,
 		MENU_ITEM_QUIT,
 	};
 
-	const size_t helpIndexes[] = { 14, 14, 27, 28, 25, 26 };
+	const size_t helpIndexes[] = { 14, 14, 27, 28, 0, 25, 26 };
 
 	if (shopSpriteSheet.data == NULL)
 		JE_loadCompShapes(&shopSpriteSheet, '1');  // need mouse pointer sprites
 
 	bool restart = true;
 
-	const size_t menuItemsCount = COUNTOF(inGameText);
+	const size_t menuItemsCount = COUNTOF(inGameText) + 1;
 	size_t selectedIndex = MENU_ITEM_MUSIC_VOLUME;
 
 	const int yMenuItems = 20;
-	const int dyMenuItems = 20;
+	const int dyMenuItems = 16;
 	const int xMenuItem = 10;
 	const int xMenuItemName = xMenuItem;
 	const int wMenuItemName = 110;
@@ -1581,7 +1582,7 @@ JE_boolean JE_inGameSetup(void)
 		{
 			const int y = yMenuItems + dyMenuItems * i;
 
-			const char *const name = inGameText[i];
+			const char *const name = i == MENU_ITEM_CONTROLS_HELP ? "Controls Guide" : inGameText[i - (i > MENU_ITEM_CONTROLS_HELP)];
 
 			const bool selected = i == selectedIndex;
 
@@ -1613,7 +1614,7 @@ JE_boolean JE_inGameSetup(void)
 		}
 
 		// Draw help text.
-		JE_outTextAdjust(VGAScreen, 10, 147, mainMenuHelp[helpIndexes[selectedIndex]], 14, 6, TINY_FONT, true);
+		JE_outTextAdjust(VGAScreen, 10, 147, selectedIndex == MENU_ITEM_CONTROLS_HELP ? "Read the fixed X7 controls." : mainMenuHelp[helpIndexes[selectedIndex]], 14, 6, TINY_FONT, true);
 
 		service_SDL_events(true);
 
@@ -1801,6 +1802,11 @@ JE_boolean JE_inGameSetup(void)
 				samples_disabled = !samples_disabled;
 
 				JE_playSampleNum(S_SELECT);
+				break;
+			}
+			case MENU_ITEM_CONTROLS_HELP:
+			{
+				x7_keyboard_controls_help();
 				break;
 			}
 			case MENU_ITEM_RETURN_TO_GAME:

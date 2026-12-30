@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "opentyrian2000",
-  "name": "OpenTyrian2000 (X7 2.0 RC)",
+  "name": "OpenTyrian2000 (X7 2.1 RC TEST)",
   "launch": {
     "type": "native",
     "binary": "opentyrian2000",
@@ -24,6 +24,6 @@
       "data/tyrian.cdt"
     ]
   ],
-  "setup_guide": "Copy all original Tyrian 2000 data files (lowercase names) into this port's data folder. Ordinary Tyrian 2.1 data is not compatible. See README-EN.txt or.",
+  "setup_guide": "Copy all original Tyrian 2000 data files (lowercase names) into this port's data folder. Ordinary Tyrian 2.1 data is not compatible. See README-EN.txt.",
   "setup_guide_url": "https://github.com/KScl/opentyrian2000"
 }

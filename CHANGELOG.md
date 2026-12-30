@@ -44,3 +44,7 @@
 
 ## 0.1 alpha
 - First native MIPS32r2 build, X7 RGB565/PCM driver, controller input and saves.
+
+
+## 2.1 RC test
+Options now offers Controls Guide instead of desktop joystick, keyboard and mouse settings. The same read-only, three-page reference is available from the mission pause/options menu. D-pad left/right changes pages; X or SELECT returns. No controller bindings, original game data, or save formats have changed.

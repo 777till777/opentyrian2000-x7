@@ -472,6 +472,55 @@ bool x7_osk_keys(Uint8 selected[SDL_NUM_SCANCODES])
     memcpy(selected,copy,sizeof copy);
     return true;
 }
+/* Read-only reference: pages share the keyboard overlay's asset-independent
+ * renderer and raw controller isolation. No settings or virtual keys change. */
+static void controls_help_draw(unsigned page)
+{
+    static const struct { const char *button, *action; } pages[3][10] = {
+        { {"D-PAD","Move / navigate"}, {"A","Fire / confirm"}, {"B","Toggle rear mode / confirm"}, {"X","Options / back"}, {"L1/L2","Left sidekick"}, {"R1/R2","Right sidekick"}, {"Y","Tab"}, {"START","Pause"}, {"SELECT","Keyboard / key chords"}, {"FN","X7 system menu"} },
+        { {"SELECT","Open in a name field / title"}, {"D-PAD","Move across keys"}, {"A","Insert letter"}, {"B","Insert space"}, {"L2/R2","Move text cursor"}, {"L1/Y","Delete left / right"}, {"R1","Hold 1 sec to clear"}, {"START","Accept text"}, {"X/SELECT","Cancel edit"} },
+        { {"SELECT","Open during a mission"}, {"D-PAD","Move across keys"}, {"A","Toggle selected key"}, {"Y","Toggle Tab"}, {"L1","Clear selection"}, {"L2","Help preset: F1"}, {"R2","FPS preset: F10+BKSP"}, {"START","Send selected keys once"}, {"X/SELECT","Cancel without sending"} },
+    };
+    static const char *const titles[] = {"GAMEPLAY / MENUS","TEXT KEYBOARD","KEY CHORDS"};
+    const uint16_t bg=0x0843,panel=0x1948,border=0x4aef,white=0xffff,accent=0x6e9f;
+    osk_rect(0,0,320,200,bg);
+    osk_rect(6,6,308,188,border); osk_rect(8,8,304,184,panel);
+    osk_center(8,13,304,"X7 CONTROLS",2,white);
+    char number[8]; snprintf(number,sizeof number,"%u/3",page+1);
+    osk_text(278,36,number,1,accent);
+    osk_text(18,36,titles[page],1,accent);
+    osk_rect(18,47,284,1,border);
+    for (unsigned i=0;i<10 && pages[page][i].button;i++) {
+        int y=54+(int)i*12;
+        osk_text(20,y,pages[page][i].button,1,accent);
+        osk_text(89,y,pages[page][i].action,1,white);
+    }
+    osk_rect(18,176,284,1,border);
+    osk_center(8,181,304,"LEFT/RIGHT PAGE   X/SELECT BACK",1,white);
+    for(int y=0;y<frame_height;y++)
+        memcpy(osk_scaled+y*320,osk_image+(y*200/frame_height)*320,640);
+    video_frame(osk_scaled,320,frame_height,640);
+}
+bool x7_controls_help(void)
+{
+    if(!pad || !video_active || !frame_height) return false;
+    unsigned page=0;
+    uint32_t old=*pad & PAD_USED;
+    controls_help_draw(page);
+    for(;;) {
+        uint32_t raw=*pad & PAD_USED, pressed=raw & ~old;
+        old=raw;
+        if(pressed & (PAD_X|PAD_SELECT)) break;
+        if(pressed & PAD_LEFT) {page=(page+2)%3;controls_help_draw(page);}
+        else if(pressed & PAD_RIGHT) {page=(page+1)%3;controls_help_draw(page);}
+        SDL_Delay(15);
+    }
+    suppressed |= *pad & PAD_USED;
+    previous=0;
+    video_frame(frame,320,frame_height,640);
+    return true;
+}
+
 #undef PB
 
 /* Audio uses the native driver's blocking 48 kHz stream. The game mixer

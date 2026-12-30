@@ -1,6 +1,6 @@
 # OpenTyrian2000 for X7 Game OS
 
-**2.0 RC · unofficial native MIPS port for R36SX**
+**2.1 RC TEST · unofficial native MIPS port for R36SX**
 
 **Hardware tested with earlier builds:** R36SX with stock firmware revision V2.6, running X7 Game OS [0.6.0-rc3](https://github.com/MarsInsanity/X7Game/releases/tag/v0.6.0-rc3). Prior alpha builds also ran on [0.6.0-rc2](https://github.com/MarsInsanity/X7Game/releases/tag/v0.6.0-rc2).
 
@@ -8,10 +8,10 @@ Play the DOS shoot-'em-up Tyrian 2000 through its open-source engine on X7 Game 
 
 ## Download and install
 
-1. Open [Releases](../../releases) and download the installable `OpenTyrian2000-X7-2.0-rc.zip` asset (not GitHub's automatically generated source ZIP).
+1. Open [Releases](../../releases) and download the installable `OpenTyrian2000-X7-2.1-rc-test.zip` asset (not GitHub's automatically generated source ZIP).
 2. Extract it, then merge its `roms` directory into the root of the **X7DATA** partition.
 3. Obtain the original Tyrian **2000** game data from [the freeware ZIP recommended by OpenTyrian2000](https://www.camanis.net/tyrian/tyrian2000.zip) or from a legally obtained copy (for example [GOG](https://www.gog.com/en/game/tyrian_2000)). Extract the data files into `X7DATA/roms/ports/opentyrian2000/data/`, using lowercase filenames. Tyrian 2.1 data is not compatible. The data is distributed separately from the GPL engine; see the [upstream README](https://github.com/KScl/opentyrian2000).
-4. Launch **Games → Ports → OpenTyrian2000 (X7 2.0 RC)**. Rescan or restart if needed.
+4. Launch **Games → Ports → OpenTyrian2000 (X7 2.1 RC TEST)**. Rescan or restart if needed.
 
 The game data, including its soundtrack, is not included. The firmware and bootloader are not modified. Back up your saves and old binary before upgrading; keep your existing data and saves directories.
 
@@ -77,3 +77,9 @@ See [BUILD.md](BUILD.md) for cross-compilation, [X7-PORT-NOTES.md](X7-PORT-NOTES
 **Project initiator, direction and physical-console testing:** [777till777](https://github.com/777till777).
 
 This attribution applies to the X7 port only; the original game and upstream OpenTyrian/OpenTyrian2000 engine retain their original credits. The open-source engine and X7 changes are distributed under GPL-2.0-or-later; see [COPYING](COPYING) and the preserved [upstream README](README). Original game data is separate.
+
+
+## 2.1 RC test
+Options now offers Controls Guide instead of desktop joystick, keyboard and mouse settings. The same read-only, three-page reference is available from the mission pause/options menu. D-pad left/right changes pages; X or SELECT returns. No controller bindings, original game data, or save formats have changed.
+
+![New X7 control reference, captured from MIPS QEMU](docs/controls-guide-preview.png)

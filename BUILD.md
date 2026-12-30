@@ -90,3 +90,6 @@ shared library. Launch with TF_DRIVER pointing to that library and
 X7_SAVE_DIR pointing to a new empty temporary directory. Never point
 this test at real game saves, because it creates and overwrites
 opentyrian.cfg.
+
+### 2.1 RC test: controller reference
+Cross-build uses GCC 12.2, SDL2 2.32.10 and MIPS32r2/o32 FPXX. The asset-independent `tests/controls_guide_test.c` includes the actual options dispatcher and drives the mission options loop using simulated SysV joy_key inputs. It checks compact menu rows, save/load/back selection, parent-menu retention, page wrapping, press/release isolation, and returning to the mission without changing volume, speed or detail. Compile as a test translation unit *instead of* `obj/game_menu.o`; rename `main` in `obj/opentyr.o` as described above. Link all remaining port objects and SDL2. Compile `tests/controls_guide_driver.c` as a target shared library for TF_DRIVER; run under QEMU with a temporary empty save directory and `GUIDE_CAPTURE_DIR` for RGB565 framebuffer captures. No original assets are required. Run with no argument for 8:5, any argument for 4:3. Physical console testing remains necessary.

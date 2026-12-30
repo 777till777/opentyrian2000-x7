@@ -106,13 +106,27 @@ static PlayerItems old_items[2];  // TODO: should not be global if possible
 
 static struct cube_struct cube[4];
 
-static const JE_MenuChoiceType menuChoicesDefault = { 7, 9, 9, 0, 0, 11, (SAVE_FILES_NUM / 2) + 2, 0, 0, 6, 4, 6, 7, 5, 6 };
+static const JE_MenuChoiceType menuChoicesDefault = { 7, 9, 7, 0, 0, 11, (SAVE_FILES_NUM / 2) + 2, 0, 0, 6, 4, 5, 7, 5, 6 };
 static const JE_byte menuEsc[MENU_MAX] = { 0, 1, 1, 1, 2, 3, 3, 1, 8, 0, 0, 11, 3, 0, 2 };
 static const JE_byte itemAvailMap[7] = { 1, 2, 3, 9, 4, 6, 7 };
 static const JE_word planetX[21] = { 200, 150, 240, 300, 270, 280, 320, 260, 220, 150, 160, 210, 80, 240, 220, 180, 310, 330, 150, 240, 200 };
 static const JE_word planetY[21] = {  40,  90,  90,  80, 170,  30,  50, 130, 120, 150, 220, 200, 80,  50, 160,  10,  55,  55,  90,  90,  40 };
 static const uint cube_line_chars = sizeof(*cube->text) - 1;
 static const uint cube_line_width = 150;
+
+/* Compact the options without altering the original game data strings. */
+static unsigned x7_option_source_row(int menu, unsigned row)
+{
+    if (menu == MENU_OPTIONS && row == 7) return 9;
+    if (menu == MENU_LIMITED_OPTIONS && row >= 3 && row <= 5) return row + 1;
+    return row;
+}
+static bool x7_option_controls_row(int menu, unsigned row)
+{
+    return (menu == MENU_OPTIONS && row == 6) || (menu == MENU_LIMITED_OPTIONS && row == 2);
+}
+static int x7_option_music_y(int menu) { return menu == MENU_LIMITED_OPTIONS ? 54 : 70; }
+static int x7_option_effects_y(int menu) { return x7_option_music_y(menu) + 16; }
 
 /*** Functions ***/
 static Uint8 *playeritem_map(PlayerItems *items, uint i)
@@ -682,8 +696,8 @@ void JE_itemScreen(void)
 		if (curMenu == MENU_OPTIONS ||
 		    curMenu == MENU_LIMITED_OPTIONS)
 		{
-			JE_barDrawShadow(VGAScreen, 225, 70, 1, music_disabled ? 12 : 16, tyrMusicVolume / 12, 3, 13);
-			JE_barDrawShadow(VGAScreen, 225, 86, 1, samples_disabled ? 12 : 16, fxVolume / 12, 3, 13);
+			JE_barDrawShadow(VGAScreen, 225, x7_option_music_y(curMenu), 1, music_disabled ? 12 : 16, tyrMusicVolume / 12, 3, 13);
+			JE_barDrawShadow(VGAScreen, 225, x7_option_effects_y(curMenu), 1, samples_disabled ? 12 : 16, fxVolume / 12, 3, 13);
 		}
 
 		/* "firstmenu9" refers to menu 8 because of reindexing */
@@ -1112,7 +1126,7 @@ void JE_itemScreen(void)
 			if (curMenu == MENU_OPTIONS ||
 			    curMenu == MENU_LIMITED_OPTIONS)
 			{
-				if ((mouseX >= (225 - 4)) && (mouseY >= 70) && (mouseY <= 82))
+				if ((mouseX >= (225 - 4)) && (mouseY >= x7_option_music_y(curMenu)) && (mouseY <= x7_option_music_y(curMenu) + 12))
 				{
 					if (music_disabled)
 					{
@@ -1120,18 +1134,18 @@ void JE_itemScreen(void)
 						restart_song();
 					}
 
-					curSel[MENU_OPTIONS] = 4;
+					curSel[curMenu] = curMenu == MENU_LIMITED_OPTIONS ? 3 : 4;
 
 					tyrMusicVolume = (mouseX - (225 - 4)) / 4 * 12;
 					if (tyrMusicVolume > 255)
 						tyrMusicVolume = 255;
 				}
 
-				if ((mouseX >= (225 - 4)) && (mouseY >= 86) && (mouseY <= 98))
+				if ((mouseX >= (225 - 4)) && (mouseY >= x7_option_effects_y(curMenu)) && (mouseY <= x7_option_effects_y(curMenu) + 12))
 				{
 					samples_disabled = false;
 
-					curSel[MENU_OPTIONS] = 5;
+					curSel[curMenu] = curMenu == MENU_LIMITED_OPTIONS ? 4 : 5;
 
 					fxVolume = (mouseX - (225 - 4)) / 4 * 12;
 					if (fxVolume > 255)
@@ -1482,7 +1496,7 @@ void JE_itemScreen(void)
 				{
 				case 2:
 				case 11:
-					switch (curSel[curMenu])
+					switch (x7_option_source_row(curMenu, curSel[curMenu]))
 					{
 					case 4:
 						JE_changeVolume(&tyrMusicVolume, -12, &fxVolume, 0);
@@ -1575,7 +1589,7 @@ void JE_itemScreen(void)
 				{
 				case 2:
 				case 11:
-					switch (curSel[curMenu])
+					switch (x7_option_source_row(curMenu, curSel[curMenu]))
 					{
 					case 4:
 						JE_changeVolume(&tyrMusicVolume, 12, &fxVolume, 0);
@@ -1975,15 +1989,16 @@ void JE_drawMenuChoices(void)
 			tempY += (x-2) * 8;
 		}
 
-		str = malloc(strlen(menuInt[curMenu + 1][x-1])+2);
+		const char *label = x7_option_controls_row(curMenu, x) ? "Controls Guide" : menuInt[curMenu + 1][x7_option_source_row(curMenu, x)-1];
+		str = malloc(strlen(label)+2);
 		if (curSel[curMenu] == x)
 		{
 			str[0] = '~';
-			strcpy(str+1, menuInt[curMenu + 1][x-1]);
+			strcpy(str+1, label);
 		}
 		else
 		{
-			strcpy(str, menuInt[curMenu + 1][x-1]);
+			strcpy(str, label);
 		}
 		JE_dString(VGAScreen, 166, tempY, str, SMALL_FONT_SHAPES);
 		free(str);
@@ -2347,8 +2362,12 @@ void JE_drawMainMenuHelpText(void)
 	char tempStr[67];
 	JE_byte temp;
 
-	temp = curSel[curMenu] - 2;
-	if (curMenu == MENU_JOYSTICK_CONFIG) // joystick settings menu help
+	temp = x7_option_source_row(curMenu, curSel[curMenu]) - 2;
+	if (x7_option_controls_row(curMenu, curSel[curMenu]))
+	{
+		snprintf(tempStr, sizeof tempStr, "%s", "Read the fixed X7 controls.");
+	}
+	else if (curMenu == MENU_JOYSTICK_CONFIG) // joystick settings menu help
 	{
 		const int help[16] = { 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 24, 11 };
 		memcpy(tempStr, mainMenuHelp[help[curSel[curMenu] - 2]], sizeof(tempStr));
@@ -2757,15 +2776,9 @@ void JE_menuFunction(JE_byte select)
 			quikSave = false;
 			break;
 		case 6:
-			curMenu = MENU_JOYSTICK_CONFIG;
+			x7_keyboard_controls_help();
 			break;
 		case 7:
-			curMenu = MENU_KEYBOARD_CONFIG;
-			break;
-		case 8:
-			curMenu = MENU_MOUSE_CONFIG;
-			break;
-		case 9:
 			curMenu = MENU_FULL_GAME;
 			break;
 		}
@@ -2984,12 +2997,9 @@ void JE_menuFunction(JE_byte select)
 		switch (select)
 		{
 		case 2:
-			curMenu = MENU_JOYSTICK_CONFIG;
+			x7_keyboard_controls_help();
 			break;
-		case 3:
-			curMenu = MENU_KEYBOARD_CONFIG;
-			break;
-		case 6:
+		case 5:
 			curMenu = MENU_1_PLAYER_ARCADE;
 			break;
 		}

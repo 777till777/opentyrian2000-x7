@@ -1,4 +1,4 @@
-OpenTyrian2000 for X7 Game OS — 2.0 RC
+OpenTyrian2000 for X7 Game OS — 2.1 RC TEST
 =========================================
 
 Native MIPS32r2 port for R36SX; earlier builds tested on the V2.6 revision running
@@ -44,7 +44,7 @@ Installation
    Alternatively use your own legally obtained copy, e.g. GOG:
    https://www.gog.com/en/game/tyrian_2000
    Tyrian 2.1 data is incompatible. Game data is not GPL-licensed engine code.
-3. Launch Games -> Ports -> OpenTyrian2000 (X7 2.0 RC).
+3. Launch Games -> Ports -> OpenTyrian2000 (X7 2.1 RC TEST).
    Rescan or restart if it does not appear.
 
 Updates: back up your saved games and old executable, then merge roms
@@ -117,3 +117,7 @@ X7 Game OS: https://github.com/MarsInsanity/X7Game
 If reporting issues, provide the X7 version, hardware revision, and
 X7DATA/system/logs/last-game.log. Please distinguish this X7-specific
 port from the upstream OpenTyrian2000 project.
+
+
+## 2.1 RC test
+Options now offers Controls Guide instead of desktop joystick, keyboard and mouse settings. The same read-only, three-page reference is available from the mission pause/options menu. D-pad left/right changes pages; X or SELECT returns. No controller bindings, original game data, or save formats have changed.

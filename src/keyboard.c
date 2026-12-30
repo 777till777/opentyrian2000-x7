@@ -349,3 +349,10 @@ bool x7_keyboard_game_combo(void)
         memcpy(keysactive, selected, sizeof selected);
     return accepted;
 }
+
+bool x7_keyboard_controls_help(void)
+{
+    bool shown = x7_controls_help();
+    x7_reset_modal_input();
+    return shown;
+}
